@@ -1,0 +1,4464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI 數學命題自動化辦公室｜1F 辦公室・2F 動態題庫圖書館・3F 擴建</title>
+  <meta name="description" content="像素風 2D 俯視角 AI 數學命題自動化辦公室最終版：含 1F 命題工作室與親手交棒動畫、2F 翰林版六冊動態題庫圖書館、3F 預留擴建空間、Google Sheets 即時同步與今日 API 額度監控看板。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%234e3424'/%3E%3Crect x='2' y='2' width='12' height='10' fill='%232d6a4f'/%3E%3Crect x='4' y='5' width='3' height='1' fill='%23fff8eb'/%3E%3Crect x='5' y='6' width='1' height='3' fill='%23fff8eb'/%3E%3Crect x='4' y='9' width='3' height='1' fill='%23fff8eb'/%3E%3Crect x='9' y='5' width='3' height='1' fill='%23fde047'/%3E%3Crect x='10' y='6' width='1' height='3' fill='%23fde047'/%3E%3C/svg%3E" />
+  <style>
+    /* =========================================================================
+       Cozy Pixel Studio Theme — Final 3-Floor Edition (Pure Vanilla CSS)
+       ========================================================================= */
+    .office-app,
+    .modal-backdrop {
+      --bg-page: #efe4cf;
+      --surface: #fbf5e8;
+      --surface-alt: #f3e8d2;
+      --wood-frame: #7a5136;
+      --wood-mid: #9c6a47;
+      --wood-light: #c89b6e;
+      --border: #cbb797;
+      --border-strong: #6b472f;
+      --ink: #2f2118;
+      --ink-muted: #6c5746;
+      --green: #22a06b;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --orange: #ea580c;
+      --indigo: #4f46e5;
+      --shadow-pixel: 0 3px 0 rgba(74, 48, 30, 0.22);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #efe4cf;
+      background-image:
+        radial-gradient(#dfd0b4 1.5px, transparent 1.5px),
+        radial-gradient(#e6d7bc 1.5px, #efe4cf 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #2f2118;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .office-app {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 14px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ----- Top Header Bar ----- */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 9px 13px;
+      box-shadow: 0 4px 0 rgba(107, 71, 47, 0.24);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #4e3424;
+      border: 2px solid #2f2118;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* 3-Floor Switcher (1F / 2F / 3F) */
+    .floor-switcher {
+      display: inline-flex;
+      background: #e6d6b8;
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .floor-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #5b402c;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .floor-btn:hover { background: rgba(255, 255, 255, 0.45); }
+    .floor-btn.active {
+      background: var(--wood-frame);
+      color: #fff9ee;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+
+    .pipeline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .pipeline-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .pipeline-pill.state-working {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+    }
+    .pipeline-pill.state-working .dot {
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.25);
+      animation: pulse-dot 1.2s infinite;
+    }
+
+    .pipeline-pill.state-alert {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #7f1d1d;
+    }
+    .pipeline-pill.state-alert .dot {
+      background: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
+      animation: pulse-dot 0.65s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.7; }
+    }
+
+    .btn-pixel {
+      appearance: none;
+      border: 2px solid var(--border-strong);
+      background: #fff9ee;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 2px 0 var(--border-strong);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pixel:hover { background: #fff1d6; }
+    .btn-pixel:active { transform: translateY(2px); box-shadow: 0 0 0 var(--border-strong); }
+
+    .btn-pixel.btn-primary {
+      background: #2f9e69; border-color: #165c3b; color: #ffffff; box-shadow: 0 2px 0 #165c3b;
+    }
+    .btn-pixel.btn-primary:hover { background: #278859; }
+    .btn-pixel.btn-primary:active { box-shadow: 0 0 0 #165c3b; }
+
+    .btn-pixel.btn-amber {
+      background: #e59318; border-color: #8c5206; color: #ffffff; box-shadow: 0 2px 0 #8c5206;
+    }
+    .btn-pixel.btn-amber:hover { background: #cc8010; }
+    .btn-pixel.btn-amber:active { box-shadow: 0 0 0 #8c5206; }
+
+    .btn-pixel.btn-indigo {
+      background: #4f46e5; border-color: #312e81; color: #ffffff; box-shadow: 0 2px 0 #312e81;
+    }
+    .btn-pixel.btn-indigo:hover { background: #4338ca; }
+    .btn-pixel.btn-indigo:active { box-shadow: 0 0 0 #312e81; }
+
+    .btn-pixel.btn-teal {
+      background: #0d9488; border-color: #115e59; color: #ffffff; box-shadow: 0 2px 0 #115e59;
+    }
+    .btn-pixel.btn-teal:hover { background: #0f766e; }
+    .btn-pixel.btn-teal:active { box-shadow: 0 0 0 #115e59; }
+
+    .btn-pixel.btn-danger {
+      background: #dc3545; border-color: #881824; color: #ffffff; box-shadow: 0 2px 0 #881824;
+    }
+    .btn-pixel.btn-danger:hover { background: #c22838; }
+    .btn-pixel.btn-danger:active { box-shadow: 0 0 0 #881824; }
+
+    .btn-pixel.btn-quiet {
+      background: var(--surface-alt); border-color: #9b8265; color: var(--ink); box-shadow: 0 2px 0 #9b8265;
+    }
+    .btn-pixel.btn-quiet:hover { background: #eadbc1; }
+    .btn-pixel.btn-quiet:active { box-shadow: 0 0 0 #9b8265; }
+
+    /* ----- VI. Today's API Quota Telemetry Strip ----- */
+    .api-monitor {
+      background: #2b211b;
+      color: #fdf6e7;
+      border: 2px solid #482e1e;
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      box-shadow: 0 3px 0 rgba(43, 33, 27, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .api-monitor-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .api-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #fde68a;
+    }
+
+    .api-source-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    .api-source-badge.live {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .api-card {
+      background: rgba(255, 248, 235, 0.07);
+      border: 1.5px solid rgba(231, 204, 161, 0.22);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .api-card.low-quota {
+      border-color: #f97316;
+      background: rgba(234, 88, 12, 0.16);
+    }
+
+    .api-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .api-model-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff8eb;
+    }
+
+    .api-pct {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .api-pct.ok { color: #4ade80; }
+    .api-pct.warn { color: #fbbf24; }
+    .api-pct.crit { color: #fb923c; }
+
+    .api-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .api-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.35s ease, background-color 0.3s ease;
+    }
+
+    .api-card-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #d6c4ae;
+    }
+
+    /* ----- Main 2D Pixel Stage ----- */
+    .stage-shell {
+      position: relative;
+      background: var(--wood-frame);
+      border: 3px solid #482e1e;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 6px 0 rgba(72, 46, 30, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 1px 4px;
+      color: #fdf6e7;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stage-floor-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .floor-badge {
+      background: #482e1e;
+      color: #fde68a;
+      border: 1px solid #c89b6e;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .mobile-zoom-btn {
+      display: none;
+      appearance: none;
+      border: 1.5px solid #e7cca1;
+      background: rgba(44, 31, 23, 0.78);
+      color: #fff8eb;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .stage-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 6px;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 480 / 280;
+      background: #d8ae78;
+      border: 2px solid #3c2517;
+      border-radius: 6px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage-scroll.zoomed .stage-viewport {
+      min-width: 720px;
+    }
+
+    #officeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .agent-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 11%;
+      height: 20%;
+      border-radius: 10px;
+      cursor: pointer;
+      pointer-events: auto;
+      background: transparent;
+      border: 2px solid transparent;
+      transition: border-color 0.18s, background 0.18s;
+      z-index: 6;
+    }
+    .agent-hotspot:hover,
+    .agent-hotspot.selected {
+      border-color: rgba(255, 248, 225, 0.9);
+      background: rgba(255, 248, 225, 0.14);
+    }
+
+    .map-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      border: 1.5px solid #f7dfaf;
+      background: rgba(44, 31, 23, 0.88);
+      color: #fef3c7;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      z-index: 7;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .map-hotspot:hover {
+      background: #482e1e;
+      transform: translate(-50%, -50%) translateY(-1px);
+    }
+
+    .zone-label {
+      position: absolute;
+      transform: translate(-50%, 0);
+      background: rgba(255, 249, 236, 0.88);
+      color: #5b402c;
+      border: 1px dashed #b08968;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* 2F Bookshelf Clickable Hitbox & Crisp Badge */
+    .shelf-hitbox {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      z-index: 5;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .shelf-hitbox:hover {
+      border-color: rgba(254, 240, 138, 0.9);
+      background: rgba(255, 251, 235, 0.12);
+    }
+
+    .shelf-label {
+      position: absolute;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(44, 31, 23, 0.92);
+      color: #fff8eb;
+      border: 1.5px solid #e7cca1;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 7;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+    .shelf-label:hover { background: #482e1e; }
+    .shelf-label .count-tag {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fde68a;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+    }
+    .shelf-label.has-red { border-color: #fca5a5; }
+    .shelf-label.has-yellow { border-color: #fde047; }
+
+    /* 2F Central Library Stats Counter Overlay */
+    .lib-stats-desk {
+      position: absolute;
+      left: 5%;
+      top: 43%;
+      width: 63.5%;
+      height: 15.5%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      background: rgba(44, 31, 23, 0.88);
+      border: 2px solid #e7cca1;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .lib-stat-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .lib-stat-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fde68a;
+    }
+    .lib-stat-val.val-green { color: #4ade80; }
+    .lib-stat-val.val-sky { color: #7dd3fc; }
+    .lib-stat-val.val-amber { color: #fbbf24; }
+
+    .lib-stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #e7dac2;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* 1F Station Nameplates */
+    .station-tag {
+      position: absolute;
+      transform: translate(-50%, 0);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    .station-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(44, 31, 23, 0.9);
+      color: #fff8eb;
+      border: 1.5px solid #e7cca1;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.26);
+    }
+
+    .station-sub {
+      margin-top: 2px;
+      background: rgba(255, 249, 236, 0.93);
+      color: #5a3e28;
+      border: 1px solid #c3a47a;
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .status-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #b8a99a;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      flex-shrink: 0;
+    }
+    .station-tag.is-working .station-pill { border-color: #4ade80; }
+    .station-tag.is-working .status-led {
+      background: #22c55e;
+      box-shadow: 0 0 6px #4ade80;
+      animation: pulse-dot 1.1s infinite;
+    }
+    .station-tag.is-alert .station-pill {
+      background: rgba(127, 29, 29, 0.94);
+      border-color: #fca5a5;
+    }
+    .station-tag.is-alert .status-led {
+      background: #ef4444;
+      box-shadow: 0 0 8px #f87171;
+      animation: pulse-dot 0.55s infinite;
+    }
+
+    /* Dynamic Speech Bubbles */
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      width: max-content;
+      max-width: 185px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: normal;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      box-shadow: 0 3px 0 rgba(47, 33, 24, 0.24);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid currentColor;
+    }
+
+    .speech-bubble.visible { opacity: 1; }
+    .speech-bubble.type-idle,
+    .speech-bubble.type-chat {
+      background: rgba(255, 251, 242, 0.96); color: #5b402c; border: 2px solid #b8986b;
+    }
+    .speech-bubble.type-idle::after,
+    .speech-bubble.type-chat::after { border-top-color: #b8986b; }
+    .speech-bubble.type-delivery {
+      background: #eff6ff; color: #1e40af; border: 2px solid #3b82f6;
+    }
+    .speech-bubble.type-delivery::after { border-top-color: #3b82f6; }
+    .speech-bubble.type-working {
+      background: #f0fdf4; color: #14532d; border: 2px solid #16a34a;
+    }
+    .speech-bubble.type-working::after { border-top-color: #16a34a; }
+    .speech-bubble.type-alert {
+      background: #fef2f2; color: #991b1b; border: 2px solid #dc2626;
+      animation: shake-alert 0.45s ease-in-out infinite;
+    }
+    .speech-bubble.type-alert::after { border-top-color: #dc2626; }
+
+    @keyframes shake-alert {
+      0%, 100% { transform: translate(-50%, -100%) translateX(0px); }
+      25% { transform: translate(-50%, -100%) translateX(-2px); }
+      75% { transform: translate(-50%, -100%) translateX(2px); }
+    }
+
+    /* ----- Collapsible Simulation Control Dock ----- */
+    .sim-bar {
+      background: var(--surface);
+      border: 2px solid #482e1e;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sim-bar.collapsed .sim-btn-row {
+      display: none;
+    }
+
+    .sim-bar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sim-bar-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-toggle-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sim-toggle-btn:hover { background: var(--surface-alt); color: var(--ink); }
+
+    .sim-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Quick Agent Inspector */
+    .inspector-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      background: #fff9ec;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      box-shadow: var(--shadow-pixel);
+    }
+    .inspector-bar.open { display: flex; }
+
+    .inspector-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .inspector-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inspector-input {
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 8px;
+      width: 175px;
+    }
+
+    /* ----- Bottom Roster & Log Panel ----- */
+    .bottom-panel {
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 0 rgba(107, 71, 47, 0.22);
+      overflow: hidden;
+    }
+
+    .roster-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .roster-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s, transform 0.1s;
+      min-width: 0;
+    }
+    .roster-chip:hover { border-color: var(--wood-frame); transform: translateY(-1px); }
+    .roster-chip.active {
+      border-color: var(--wood-frame);
+      background: #fff5df;
+      box-shadow: inset 0 0 0 1px var(--wood-frame);
+    }
+
+    .roster-avatar {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #a89984;
+    }
+    .roster-chip.status-working .roster-avatar {
+      background: var(--green); box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.22);
+    }
+    .roster-chip.status-alert .roster-avatar {
+      background: var(--red); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.24);
+      animation: pulse-dot 0.65s infinite;
+    }
+
+    .roster-meta { min-width: 0; display: flex; flex-direction: column; }
+    .roster-name {
+      font-size: 12px; font-weight: 800; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .roster-state-text {
+      font-size: 11px; color: var(--ink-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .roster-chip.status-working .roster-state-text { color: #15803d; font-weight: 700; }
+    .roster-chip.status-alert .roster-state-text { color: #b91c1c; font-weight: 700; }
+
+    .log-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1.5px solid var(--border);
+      background: #f8f0df;
+    }
+
+    .log-title {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--ink);
+    }
+
+    .log-count {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #e6d7bc;
+      color: #5b402c;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .log-tools { display: flex; align-items: center; gap: 6px; }
+
+    .filter-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--wood-frame); border-color: var(--wood-frame); color: #ffffff; }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-item {
+      display: grid;
+      grid-template-columns: 72px 108px 76px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #fffdf8;
+      border: 1px solid #e7dac2;
+      font-size: 12px;
+      animation: log-enter 0.2s ease-out;
+    }
+    @keyframes log-enter {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .log-item.log-alert { background: #fff5f5; border-color: #fecaca; }
+
+    .log-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+    .log-role {
+      font-weight: 800; color: var(--ink); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .role-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .log-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .badge-idle { background: #efe6d5; color: #6b533e; }
+    .badge-working { background: var(--green-bg); color: #166534; }
+    .badge-alert { background: var(--red-bg); color: #991b1b; }
+    .log-msg { color: var(--ink); line-height: 1.35; word-break: break-word; }
+    .log-empty { text-align: center; padding: 18px; color: var(--ink-muted); font-size: 12px; }
+
+    /* ----- High-Contrast Modals (Bookshelf Detail & Data Source / n8n Settings) ----- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 22, 14, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 650px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #fbf5e8;
+      color: #2f2118;
+      border: 3px solid #6b472f;
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; color: var(--ink); }
+
+    .stat-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .summary-box {
+      background: #fffdf8;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .summary-box .num {
+      font-size: 18px;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+    }
+    .summary-box .lbl { font-size: 11px; color: var(--ink-muted); margin-top: 2px; font-weight: 700; }
+    .summary-box.box-alert { background: #fff5f5; border-color: #fca5a5; }
+    .summary-box.box-alert .num { color: #b91c1c; }
+    .summary-box.box-warn { background: #fffbeb; border-color: #fcd34d; }
+    .summary-box.box-warn .num { color: #b45309; }
+
+    .dist-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dist-card {
+      background: #fffdf8;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dist-card h3 { margin: 0; font-size: 12.5px; color: var(--ink); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; }
+    .mini-pill {
+      padding: 3px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--ink);
+    }
+    .mini-pill.p-green { background: #dcfce7; color: #166534; }
+    .mini-pill.p-amber { background: #fef3c7; color: #92400e; }
+    .mini-pill.p-red { background: #fee2e2; color: #991b1b; }
+
+    .unit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .unit-table th, .unit-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #e7dac2;
+    }
+    .unit-table th { background: var(--surface-alt); color: var(--ink-muted); font-weight: 800; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label { font-size: 12px; font-weight: 800; color: var(--ink); }
+    .form-input {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    .form-input:focus { outline: none; border-color: var(--wood-frame); }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #271e19;
+      color: #f6ebd8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      border: 1.5px solid #48352a;
+    }
+
+    /* =========================================================================
+       RWD: iPad (Portrait & Landscape) & Mobile Phones
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .api-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sim-btn-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .sim-btn-row .btn-pixel {
+        min-height: 44px;
+        font-size: 12.5px;
+        line-height: 1.25;
+        padding: 7px 6px;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .sim-btn-row .btn-wide-mobile {
+        grid-column: 1 / -1;
+      }
+
+      .roster-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stat-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dist-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .office-app { padding: 8px 8px 20px; gap: 8px; }
+      .topbar { padding: 8px 10px; }
+      .brand h1 { font-size: 14.5px; }
+      .brand-sub { font-size: 11px; }
+      .topbar-actions { width: 100%; justify-content: space-between; }
+      .floor-switcher { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .floor-btn { font-size: 11.5px; padding: 6px 4px; text-align: center; }
+      .mobile-zoom-btn { display: inline-flex; align-items: center; gap: 4px; }
+
+      .station-sub { display: none; }
+      .station-pill { font-size: 10px; padding: 1px 4px; }
+      .zone-label { font-size: 9.5px; padding: 1px 4px; }
+      .map-hotspot { font-size: 9.5px; padding: 2px 5px; }
+      .shelf-label { font-size: 9.5px; padding: 1px 4px; }
+      .shelf-label .count-tag { font-size: 9px; }
+
+      .lib-stats-desk { padding: 2px 4px; gap: 2px; }
+      .lib-stat-val { font-size: 11px; }
+      .lib-stat-lbl { font-size: 8.5px; }
+
+      .speech-bubble { font-size: 10.5px; padding: 3px 6px; max-width: 135px; }
+      .roster-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .roster-chip { min-height: 44px; }
+      .inspector-input { width: 100%; }
+      .inspector-controls { width: 100%; }
+      .inspector-controls .btn-pixel { flex: 1 1 auto; min-height: 40px; }
+      .log-item { grid-template-columns: 62px 1fr auto; grid-template-rows: auto auto; }
+      .log-msg { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="office-app">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="2" width="12" height="10" fill="#2d6a4f" />
+            <rect x="1" y="1" width="14" height="1" fill="#d4a373" />
+            <rect x="1" y="12" width="14" height="2" fill="#bc8a5f" />
+            <rect x="1" y="2" width="1" height="10" fill="#d4a373" />
+            <rect x="14" y="2" width="1" height="10" fill="#d4a373" />
+            <rect x="4" y="4" width="3" height="1" fill="#fff8eb" />
+            <rect x="5" y="5" width="1" height="4" fill="#fff8eb" />
+            <rect x="4" y="9" width="3" height="1" fill="#fff8eb" />
+            <rect x="9" y="5" width="1" height="1" fill="#fde047" />
+            <rect x="10" y="6" width="1" height="1" fill="#fde047" />
+            <rect x="11" y="5" width="1" height="1" fill="#fde047" />
+            <rect x="9" y="7" width="1" height="1" fill="#fde047" />
+            <rect x="11" y="7" width="1" height="1" fill="#fde047" />
+            <rect x="4" y="14" width="8" height="1" fill="#6f4e37" />
+          </svg>
+        </div>
+        <div>
+          <h1>AI 數學命題自動化辦公室</h1>
+          <p class="brand-sub">1F 命題工作室・2F 翰林動態題庫圖書館・3F 預留擴建</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- 1F / 2F / 3F Floor Switcher -->
+        <div class="floor-switcher" role="tablist" aria-label="樓層切換">
+          <button type="button" id="btnFloor1F" class="floor-btn active" role="tab" aria-selected="true">🏢 1F 命題辦公室</button>
+          <button type="button" id="btnFloor2F" class="floor-btn" role="tab" aria-selected="false">📚 2F 題庫圖書館</button>
+          <button type="button" id="btnFloor3F" class="floor-btn" role="tab" aria-selected="false">🪜 3F 預留擴建區</button>
+        </div>
+
+        <div id="pipelinePill" class="pipeline-pill" aria-live="polite">
+          <span class="dot"></span>
+          <span id="pipelinePillText">全體待機互動中</span>
+        </div>
+
+        <button id="dataSourceBtn" type="button" class="btn-pixel btn-teal" title="設定 Google Sheets 或模擬資料">
+          📡 資料來源：模擬
+        </button>
+        <button id="soundToggleBtn" type="button" class="btn-pixel btn-quiet" title="切換 8-bit 提示音效">
+          🔇 音效
+        </button>
+      </div>
+    </header>
+
+    <!-- VI. Today's API Quota Telemetry Monitor -->
+    <section class="api-monitor" aria-label="今日 API 額度監控看板">
+      <div class="api-monitor-head">
+        <span class="api-head-left">
+          <span>📺 今日 API 額度監控看板</span>
+          <span id="apiSyncBadge" class="api-source-badge">模擬記帳模式</span>
+        </span>
+        <span id="librarySyncHint" style="font-size:11px; color:#d6c4ae; font-weight:600;">
+          題庫狀態：內建 30 題模擬資料
+        </span>
+      </div>
+      <div class="api-grid" id="apiQuotaGrid"></div>
+    </section>
+
+    <!-- Main 2D Pixel Office Frame + Collapsible Simulation Control Dock -->
+    <main class="stage-shell">
+      <div class="stage-toolbar">
+        <div class="stage-floor-label">
+          <span class="floor-badge" id="stageFloorBadge">1F</span>
+          <span id="stageFloorDesc">主命題工作室・含圓桌會議區、休息沙發區與往 2F 樓梯</span>
+        </div>
+        <button type="button" id="mobileZoomBtn" class="mobile-zoom-btn" aria-pressed="false">
+          🔍 放大滑動檢視
+        </button>
+      </div>
+
+      <div class="stage-scroll" id="stageScroll">
+        <div class="stage-viewport" id="stageViewport">
+          <canvas id="officeCanvas" width="480" height="280" aria-label="AI 數學命題自動化辦公室 2D 像素平面圖"></canvas>
+          <div class="overlay-layer" id="overlayLayer"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible Simulation Control Panel -->
+      <section class="sim-bar" id="simBar" aria-label="模擬測試控制列">
+        <div class="sim-bar-head">
+          <span class="sim-bar-title">🎮 模擬測試控制列（無需後端即可測試 1F 交棒、2F 書架與 API 額度）</span>
+          <button type="button" class="sim-toggle-btn" id="simToggleBtn" aria-expanded="true">收合 ▾</button>
+        </div>
+        <div class="sim-btn-row">
+          <button type="button" id="btnSimRunOne" class="btn-pixel btn-primary">▶ 模擬開始跑一題</button>
+          <button type="button" id="btnSimSecondReview" class="btn-pixel btn-amber">🔁 模擬進入二審</button>
+          <button type="button" id="btnSimMeeting" class="btn-pixel btn-indigo">💬 圓桌開會／沙發咖啡</button>
+          <button type="button" id="btnSimAddQuestion" class="btn-pixel btn-teal">📚 模擬新題入庫 (+1)</button>
+          <button type="button" id="btnSimShelfAlert" class="btn-pixel btn-danger">🚨 模擬書架異常警報</button>
+          <button type="button" id="btnSimAlert" class="btn-pixel btn-danger">⚠️ 模擬人工覆核警報</button>
+          <button type="button" id="btnSimIdleAll" class="btn-pixel btn-quiet btn-wide-mobile">☕ 全部完成待機</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Single-Agent Quick Test Bar -->
+    <section class="inspector-bar" id="inspectorBar" aria-label="單一角色手動測試">
+      <div class="inspector-info">
+        <span id="inspectorSwatch" class="role-swatch"></span>
+        <span id="inspectorName">命題老師</span>
+        <span id="inspectorSub" style="font-size: 12px; color: var(--ink-muted); font-weight: 600;"></span>
+      </div>
+      <div class="inspector-controls">
+        <input type="text" id="inspectorMsg" class="inspector-input" placeholder="自訂氣泡訊息（可留空）" />
+        <button type="button" class="btn-pixel btn-quiet" data-set-status="idle">☕ 待機</button>
+        <button type="button" class="btn-pixel btn-primary" data-set-status="working">🟢 工作中</button>
+        <button type="button" class="btn-pixel btn-danger" data-set-status="alert">⚠️ 警報</button>
+        <button type="button" class="btn-pixel btn-indigo" id="inspectorNextFloorBtn">🪜 走樓梯換樓層</button>
+        <button type="button" class="btn-pixel btn-quiet" id="inspectorCloseBtn" aria-label="關閉單控列">✕</button>
+      </div>
+    </section>
+
+    <!-- Bottom Roster Summary & Status Log Panel -->
+    <section class="bottom-panel" aria-label="角色即時狀態與紀錄面板">
+      <div class="roster-strip" id="rosterStrip"></div>
+
+      <div class="log-header">
+        <div class="log-title">
+          <span>📋 狀態紀錄面板（Log）</span>
+          <span class="log-count" id="logCount">0 筆</span>
+        </div>
+        <div class="log-tools">
+          <button type="button" class="filter-btn active" data-log-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-log-filter="alert">僅警報</button>
+          <button type="button" class="filter-btn" id="clearLogBtn">清空</button>
+        </div>
+      </div>
+
+      <ul class="log-list" id="logList"></ul>
+    </section>
+
+    <footer style="font-size:11px; color:#8c7a69; text-align:center; padding:4px 8px 2px; line-height:1.5;">
+      本網頁為個人非營利二次創作與自動化展示用途，角色造型靈感來源版權歸原權利人（COVER Corp.）所有。
+    </footer>
+  </div>
+
+  <!-- Bookshelf Detail Modal (2F Library Inspection) -->
+  <div class="modal-backdrop" id="shelfModal" role="dialog" aria-modal="true" aria-labelledby="shelfModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="shelfModalTitle">📚 冊別館藏明細</h2>
+        <button type="button" class="btn-pixel btn-quiet" id="closeShelfModalBtn">關閉 ✕</button>
+      </div>
+      <div id="shelfModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Data Source (Google Sheets / GAS) & API Integration Modal -->
+  <div class="modal-backdrop" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="dataModalTitle">📡 資料來源設定（Google Sheets / n8n 串接）</h2>
+        <button type="button" class="btn-pixel btn-quiet" id="closeDataModalBtn">關閉 ✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>目前資料來源模式</label>
+        <div class="mode-switch">
+          <button type="button" id="modeMockBtn" class="btn-pixel btn-primary">🧪 使用內建模擬資料（30 題）</button>
+          <button type="button" id="modeLiveBtn" class="btn-pixel btn-quiet">🌐 載入 Google Sheets / GAS 網址</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sheetUrlInput">題庫 Google Sheets 發佈 CSV 網址 或 Apps Script JSON URL</label>
+        <input type="url" id="sheetUrlInput" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv 或 GAS Web App URL" />
+      </div>
+
+      <div class="form-group">
+        <label for="apiUsageUrlInput">（選填）「API用量統計」分頁 CSV 或 JSON 網址</label>
+        <input type="url" id="apiUsageUrlInput" class="form-input" placeholder="留空時若主 JSON 含 apiUsage 欄位會自動讀取，或維持自建記帳" />
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <span id="syncStatusMsg" style="font-size:12px; color:var(--ink-muted); font-weight:700;">
+          設定會自動儲存在瀏覽器 localStorage，連線模式每 60 秒背景自動更新。
+        </span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="saveAndSyncBtn" class="btn-pixel btn-teal">💾 儲存並立即同步</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <strong style="font-size:12px;">全域 JS 串接介面（updateLibraryStats / updateApiUsage / updateAgentStatus）</strong>
+          <button type="button" class="btn-pixel btn-quiet" id="copyApiGuideBtn">複製範例</button>
+        </div>
+        <pre class="code-block" id="apiGuideSnippet">// 1. 匯入 Google Sheets 題庫陣列（欄位名稱完全對應）
+updateLibraryStats([
+  {
+    題目ID: 'Q-20270101-01', 來源: '翰林段考改編', 課綱單元: '八上 2-3 畢氏定理',
+    難易度: '中', 驗算狀態: '通過', 查重狀態: '通過',
+    最高相似度: '0.32', 建立時間: '2027-01-01 10:20', 圖片SVG: '&lt;svg&gt;...&lt;/svg&gt;'
+  }
+]);
+
+// 2. 同步今日 API 用量（對應 Google Sheets「API用量統計」分頁）
+updateApiUsage([
+  { model: 'Gemini 3.5 Flash Lite', used: 142, limit: 500 },
+  { model: 'Gemini 3.1 Flash Lite', used: 110, limit: 500 },
+  { model: 'Gemini 3.8 Flash',      used: 16,  limit: 20  },
+  { model: 'Gemini Embedding 2',    used: 245, limit: 1000 }
+]);
+
+// 3. 控制 1F/2F/3F 小人狀態與親手抱卷宗交棒
+updateAgentStatus('librarian', 'working', '比對向量中…', { fromAgent: 'question_author' });
+moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或 3F</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. HANLIN CURRICULUM VOLUMES (6 BOOKSHELVES) & MOCK QUESTION BANK
+       ========================================================================= */
+    const LOGICAL_W = 480;
+    const LOGICAL_H = 280;
+    const CORRIDOR_Y = 138;
+    const STAIR_LANDING = { x: 381, y: 92 };
+    const STAIR_TOP = { x: 381, y: 34 };
+    const STORAGE_KEY = "ai_math_office_v3_config";
+
+    const VOLUMES = [
+      {
+        key: "七上",
+        label: "七上",
+        unitCount: 11,
+        x: 20, y: 44, w: 92, h: 48,
+        librarianSpot: { x: 66, y: 104, facing: "up" },
+        spines: ["#38bdf8", "#0284c7", "#7dd3fc", "#0ea5e9"],
+        units: [
+          "1-1 正負數與數線", "1-2 整數的加減", "1-3 整數的乘除", "1-4 指數記法與科學記號",
+          "2-1 質因數分解", "2-2 最大公因數與最小公倍數", "2-3 分數的四則運算", "2-4 指數律",
+          "3-1 以符號列式與運算", "3-2 一元一次方程式", "3-3 一元一次方程式應用問題"
+        ]
+      },
+      {
+        key: "七下",
+        label: "七下",
+        unitCount: 12,
+        x: 128, y: 44, w: 92, h: 48,
+        librarianSpot: { x: 174, y: 104, facing: "up" },
+        spines: ["#34d399", "#059669", "#6ee7b7", "#10b981"],
+        units: [
+          "1-1 二元一次方程式", "1-2 解二元一次聯立方程式", "1-3 聯立方程式應用問題",
+          "2-1 直角坐標平面", "2-2 二元一次方程式的圖形",
+          "3-1 比例式", "3-2 正比與反比",
+          "4-1 認識一元一次不等式", "4-2 解一元一次不等式",
+          "5-1 統計圖表與資料分析", "5-2 平均數、中位數與眾數", "6-1 線對稱與三視圖"
+        ]
+      },
+      {
+        key: "八上",
+        label: "八上",
+        unitCount: 12,
+        x: 236, y: 44, w: 92, h: 48,
+        librarianSpot: { x: 282, y: 104, facing: "up" },
+        spines: ["#fbbf24", "#d97706", "#fde68a", "#f59e0b"],
+        units: [
+          "1-1 乘法公式", "1-2 多項式的加減", "1-3 多項式的乘除",
+          "2-1 平方根與近似值", "2-2 根式的運算", "2-3 畢氏定理",
+          "3-1 提公因式與乘法公式作因式分解", "3-2 十字交乘法因式分解",
+          "4-1 因式分解解一元二次方程式", "4-2 配方法與公式解", "4-3 一元二次方程式應用問題",
+          "5-1 相對次數分配圖表"
+        ]
+      },
+      {
+        key: "八下",
+        label: "八下",
+        unitCount: 12,
+        x: 20, y: 184, w: 92, h: 48,
+        librarianSpot: { x: 66, y: 175, facing: "down" },
+        spines: ["#fb7185", "#e11d48", "#fda4af", "#f43f5e"],
+        units: [
+          "1-1 等差數列", "1-2 等差級數", "1-3 等比數列",
+          "2-1 函數與函數圖形",
+          "3-1 角與尺規作圖", "3-2 三角形與多邊形的內角與外角", "3-3 三角形的全等性質", "3-4 垂直平分線與角平分線", "3-5 三角形的邊角關係",
+          "4-1 平行線", "4-2 平行四邊形", "4-3 特殊四邊形的性質"
+        ]
+      },
+      {
+        key: "九上",
+        label: "九上",
+        unitCount: 8,
+        x: 128, y: 184, w: 92, h: 48,
+        librarianSpot: { x: 174, y: 175, facing: "down" },
+        spines: ["#818cf8", "#4f46e5", "#c7d2fe", "#6366f1"],
+        units: [
+          "1-1 連比與比例線段", "1-2 縮放與相似", "1-3 相似三角形的應用",
+          "2-1 點、線、圓的關係", "2-2 圓心角與圓周角",
+          "3-1 幾何推理與證明", "3-2 三角形的外心、內心與重心", "3-3 圓與多邊形綜合應用"
+        ]
+      },
+      {
+        key: "九下",
+        label: "九下",
+        unitCount: 6,
+        x: 236, y: 184, w: 92, h: 48,
+        librarianSpot: { x: 282, y: 175, facing: "down" },
+        spines: ["#c084fc", "#7e22ce", "#e9d5ff", "#a855f7"],
+        units: [
+          "1-1 二次函數的圖形與特性", "1-2 二次函數的最大值與最小值",
+          "2-1 資料的分布與四分位數", "2-2 盒狀圖與統計解讀",
+          "3-1 機率的意義與計算", "3-2 立體圖形與展開圖"
+        ]
+      }
+    ];
+
+    const VOLUME_MAP = new Map(VOLUMES.map((v) => [v.key, v]));
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    // 30 Realistic Built-in Mock Questions (Google Sheets exact column structure)
+    function createInitialMockRows() {
+      const today = getTodayDateStr();
+      const prev = "2026-12-30";
+      return [
+        // 七上 (6 題)
+        { 題目ID: "M-7A-001", 來源: "翰林段考改編", 課綱單元: "七上 1-2 整數的加減", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.28", 建立時間: `${prev} 09:15`, 圖片SVG: "" },
+        { 題目ID: "M-7A-002", 來源: "會考素養改編", 課綱單元: "七上 1-4 指數記法與科學記號", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.34", 建立時間: `${prev} 10:02`, 圖片SVG: "" },
+        { 題目ID: "M-7A-003", 來源: "翰林習作改編", 課綱單元: "七上 2-2 最大公因數與最小公倍數", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.41", 建立時間: `${prev} 14:20`, 圖片SVG: "" },
+        { 題目ID: "M-7A-004", 來源: "模擬考改編", 課綱單元: "七上 2-4 指數律", 難易度: "難", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.22", 建立時間: `${today} 08:40`, 圖片SVG: "" },
+        { 題目ID: "M-7A-005", 來源: "段考精選", 課綱單元: "七上 3-2 一元一次方程式", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.39", 建立時間: `${today} 09:12`, 圖片SVG: "" },
+        { 題目ID: "M-7A-006", 來源: "生活應用題", 課綱單元: "七上 3-3 一元一次方程式應用問題", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.44", 建立時間: `${today} 10:05`, 圖片SVG: "" },
+
+        // 七下 (5 題 — 含 1 題疑似重複，書架亮黃燈)
+        { 題目ID: "M-7B-001", 來源: "翰林段考改編", 課綱單元: "七下 1-2 解二元一次聯立方程式", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.31", 建立時間: `${prev} 11:00`, 圖片SVG: "" },
+        { 題目ID: "M-7B-002", 來源: "座標幾何改編", 課綱單元: "七下 2-2 二元一次方程式的圖形", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.37", 建立時間: `${prev} 15:40`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-7B-003", 來源: "素養題改編", 課綱單元: "七下 3-2 正比與反比", 難易度: "中", 驗算狀態: "通過", 查重狀態: "疑似重複", 最高相似度: "0.88", 建立時間: `${today} 09:30`, 圖片SVG: "" },
+        { 題目ID: "M-7B-004", 來源: "段考精選", 課綱單元: "七下 4-2 解一元一次不等式", 難易度: "難", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.29", 建立時間: `${today} 10:15`, 圖片SVG: "" },
+        { 題目ID: "M-7B-005", 來源: "統計圖表改編", 課綱單元: "七下 5-1 統計圖表與資料分析", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.25", 建立時間: `${prev} 16:10`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+
+        // 八上 (8 題 — 滿櫃發光！)
+        { 題目ID: "M-8A-001", 來源: "翰林段考改編", 課綱單元: "八上 1-1 乘法公式", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.33", 建立時間: `${prev} 08:50`, 圖片SVG: "" },
+        { 題目ID: "M-8A-002", 來源: "段考精選", 課綱單元: "八上 1-3 多項式的乘除", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.42", 建立時間: `${prev} 09:20`, 圖片SVG: "" },
+        { 題目ID: "M-8A-003", 來源: "會考改編", 課綱單元: "八上 2-2 根式的運算", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.36", 建立時間: `${prev} 11:15`, 圖片SVG: "" },
+        { 題目ID: "M-8A-004", 來源: "幾何題改編", 課綱單元: "八上 2-3 畢氏定理", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.27", 建立時間: `${today} 08:55`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-8A-005", 來源: "壓軸題改編", 課綱單元: "八上 2-3 畢氏定理", 難易度: "難", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.30", 建立時間: `${today} 09:42`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-8A-006", 來源: "翰林習作改編", 課綱單元: "八上 3-2 十字交乘法因式分解", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.38", 建立時間: `${prev} 13:45`, 圖片SVG: "" },
+        { 題目ID: "M-8A-007", 來源: "段考改編", 課綱單元: "八上 4-2 配方法與公式解", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.40", 建立時間: `${prev} 15:10`, 圖片SVG: "" },
+        { 題目ID: "M-8A-008", 來源: "素養壓軸", 課綱單元: "八上 4-3 一元二次方程式應用問題", 難易度: "難", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.26", 建立時間: `${today} 10:25`, 圖片SVG: "" },
+
+        // 八下 (4 題 — 含 1 題需人工覆核，書架亮紅燈！)
+        { 題目ID: "M-8B-001", 來源: "翰林段考改編", 課綱單元: "八下 1-2 等差級數", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.34", 建立時間: `${prev} 10:30`, 圖片SVG: "" },
+        { 題目ID: "M-8B-002", 來源: "幾何證明改編", 課綱單元: "八下 3-3 三角形的全等性質", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.29", 建立時間: `${prev} 14:50`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-8B-003", 來源: "模考幾何", 課綱單元: "八下 4-2 平行四邊形", 難易度: "難", 驗算狀態: "需人工覆核", 查重狀態: "通過", 最高相似度: "0.41", 建立時間: `${today} 10:12`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-8B-004", 來源: "段考改編", 課綱單元: "八下 4-3 特殊四邊形的性質", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.33", 建立時間: `${prev} 17:05`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+
+        // 九上 (4 題)
+        { 題目ID: "M-9A-001", 來源: "會考精選改編", 課綱單元: "九上 1-3 相似三角形的應用", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.35", 建立時間: `${prev} 11:40`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-9A-002", 來源: "圓幾何改編", 課綱單元: "九上 2-1 點、線、圓的關係", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.28", 建立時間: `${today} 09:05`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-9A-003", 來源: "壓軸挑戰題", 課綱單元: "九上 2-2 圓心角與圓周角", 難易度: "難", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.31", 建立時間: `${today} 10:38`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-9A-004", 來源: "三心綜合題", 課綱單元: "九上 3-2 三角形的外心、內心與重心", 難易度: "難", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.36", 建立時間: `${prev} 16:25`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+
+        // 九下 (3 題)
+        { 題目ID: "M-9B-001", 來源: "會考函數改編", 課綱單元: "九下 1-2 二次函數的最大值與最小值", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.30", 建立時間: `${prev} 13:15`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-9B-002", 來源: "統計素養題", 課綱單元: "九下 2-2 盒狀圖與統計解讀", 難易度: "易", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.24", 建立時間: `${today} 09:50`, 圖片SVG: "<svg viewBox='0 0 100 100'></svg>" },
+        { 題目ID: "M-9B-003", 來源: "生活機率題", 課綱單元: "九下 3-1 機率的意義與計算", 難易度: "中", 驗算狀態: "通過", 查重狀態: "通過", 最高相似度: "0.29", 建立時間: `${prev} 15:55`, 圖片SVG: "" }
+      ];
+    }
+
+    /* =========================================================================
+       2. API QUOTA TRACKER MODEL (VI)
+       ========================================================================= */
+    const DEFAULT_API_MODELS = [
+      { id: "gemini_3_5_flash_lite", model: "Gemini 3.5 Flash Lite", used: 128, limit: 500 },
+      { id: "gemini_3_1_flash_lite", model: "Gemini 3.1 Flash Lite", used: 96,  limit: 500 },
+      { id: "gemini_3_8_flash",      model: "Gemini 3.8 Flash",      used: 15,  limit: 20  },
+      { id: "gemini_embedding_2",    model: "Gemini Embedding 2",    used: 214, limit: 1000 }
+    ];
+
+    /* =========================================================================
+       3. 1F / 3F LAYOUT COORDINATES & 5 AGENTS REGISTRY
+       ========================================================================= */
+    const MEETING_SEATS = [
+      { x: 152, y: 74, facing: "right" },
+      { x: 208, y: 74, facing: "left" },
+      { x: 162, y: 98, facing: "up" },
+      { x: 198, y: 98, facing: "up" },
+      { x: 180, y: 58, facing: "down" }
+    ];
+
+    const LOUNGE_SPOTS = [
+      { x: 322, y: 206, seated: false, facing: "up" },
+      { x: 368, y: 185, seated: true, facing: "down" },
+      { x: 396, y: 185, seated: true, facing: "down" },
+      { x: 434, y: 196, seated: true, facing: "left" },
+      { x: 382, y: 226, seated: false, facing: "up" }
+    ];
+
+    const FLOOR3_SLOTS = [
+      { id: "f3_a", title: "預留工位 A：科展分析員", desc: "實驗數據・統計視覺化研究", x: 32, y: 60, w: 128, h: 66 },
+      { id: "f3_b", title: "預留工位 B：教甄錯題管家", desc: "歷屆教甄錯題分類與弱點追蹤", x: 182, y: 60, w: 138, h: 66 },
+      { id: "f3_c", title: "預留工位 C：LaTeX 配圖工坊", desc: "TikZ / SVG 幾何圖形自動精修", x: 32, y: 168, w: 128, h: 66 },
+      { id: "f3_d", title: "預留協作區 D：跨科命題沙盒", desc: "自然／數學跨域素養題實驗室", x: 182, y: 168, w: 150, h: 66 }
+    ];
+
+    const IDLE_CHATS = [
+      "☕ 這批手沖拿鐵超香～",
+      "剛才那題幾何補助線好巧妙！",
+      "2F 八上書架已經滿櫃發光了 ✨",
+      "二審標準越來越穩了 👍"
+    ];
+
+    const MEETING_CHATS = [
+      "大家同步一下本週七～九年級配比！",
+      "第 5B 步二審邏輯我再補個檢核",
+      "建議把幾何圖形 SVG 座標再微調",
+      "2F 圖書館 Embedding 向量已更新 ✓",
+      "這題改編難度很適合段考壓軸！"
+    ];
+
+    // Personalized Hololive EN Myth proximity & stroll banter
+    const MYTH_CHATS = {
+      pdf_parser: [
+        "讓我用放大鏡查查看 🔍",
+        "這個 PDF 公式排版我馬上破解！",
+        "偵探直覺告訴我這題會考！",
+        "喝口咖啡繼續校對時間線 ☕"
+      ],
+      question_author: [
+        "這題數字好大喔～a！",
+        "鯊魚腦袋全力改編題幹中 🦈",
+        "寫完這題可以去吃披薩嗎？",
+        "這題幾何圖形畫起來好可愛！"
+      ],
+      librarian: [
+        "WAH～休息一下 ☕",
+        "觸手正幫忙整理 2F 書架中～",
+        "向量比對完畢，WAH ✨",
+        "要不要一起去 2F 看看八上書架？"
+      ],
+      review_director: [
+        "二審我來把關！",
+        "紅筆已經準備好了，絕不放過漏網之魚",
+        "Guh…這題邏輯很不錯喔！",
+        "驗算過關！大家今天效率超高"
+      ],
+      postman: [
+        "有警報我馬上飛去送！",
+        "Kikkeriki！大家辛苦啦～🔥",
+        "Discord 信箱亮燈我秒出動！",
+        "剛從門口回來，來杯熱茶休息一下"
+      ]
+    };
+
+    // Free-roaming spots on 1F (corridor, chalkboard, coffee bar, sofa, near desks)
+    const ROAM_SPOTS = [
+      { x: 104, y: 56, facing: "up", activity: "roaming", customLine: (a) => a.myth === "ame" ? "讓我用放大鏡查查看黑板 🔍" : "黑板上的積分符號好酷！" },
+      { x: 120, y: 138, facing: "down", activity: "roaming", jitter: true },
+      { x: 184, y: 138, facing: "down", activity: "roaming", jitter: true },
+      { x: 254, y: 138, facing: "down", activity: "roaming", jitter: true },
+      { x: 326, y: 138, facing: "down", activity: "roaming", jitter: true },
+      { x: 396, y: 138, facing: "down", activity: "roaming", jitter: true },
+      { x: 322, y: 206, facing: "up", activity: "lounge", customLine: () => "☕ 現煮咖啡好香，先充個電～" },
+      { x: 382, y: 226, facing: "up", activity: "lounge" },
+      { x: 146, y: 194, facing: "right", activity: "roaming" },
+      { x: 286, y: 194, facing: "left", activity: "roaming" }
+    ];
+
+    const AGENT_DEFS = [
+      {
+        id: "pdf_parser", myth: "ame", name: "Ame・PDF 解析員", subtitle: "PDF 掃描解析", color: "#eab308",
+        floor: "1F", homeX: 78, homeY: 80, seatedAtHome: false, dropoffX: 98, dropoffY: 94, tagX: 62, tagY: 109,
+        defaultMessages: { idle: "拿著放大鏡巡視，等待新 PDF…", working: "用放大鏡掃描解析 PDF 中…", alert: "⚠️ PDF 公式辨識異常！" },
+        vestColor: "#d6b585", pantsColor: "#5c3a21", eyeColor: "#0284c7"
+      },
+      {
+        id: "question_author", myth: "gura", name: "Gura・命題老師", subtitle: "n8n 步驟 1～4", color: "#38bdf8",
+        floor: "1F", homeX: 76, homeY: 184, seatedAtHome: true, dropoffX: 124, dropoffY: 186, tagX: 76, tagY: 238,
+        defaultMessages: { idle: "晃著鯊魚尾巴，構思靈感中…", working: "正在改編題幹與算式…", alert: "⚠️ 算式驗算異常，這題數字好大！" },
+        vestColor: "#64748b", pantsColor: "#334155", eyeColor: "#0ea5e9"
+      },
+      {
+        id: "librarian", myth: "ina", name: "Ina・圖書館員", subtitle: "Embedding 2 查重", color: "#8b5cf6",
+        floor: "1F", homeX: 294, homeY: 86, seatedAtHome: false, dropoffX: 294, dropoffY: 104, tagX: 294, tagY: 109,
+        defaultMessages: { idle: "WAH～觸手輕輕晃動小憩中", working: "觸手幫忙比對向量查重中…", alert: "⚠️ 相似度過高（0.94）WAH！" },
+        vestColor: "#4c1d95", pantsColor: "#2e1065", eyeColor: "#5b21b6"
+      },
+      {
+        id: "review_director", myth: "calli", name: "Calli・審查主任", subtitle: "n8n 步驟 5 & 5B 二審", color: "#ec4899",
+        floor: "1F", homeX: 216, homeY: 184, seatedAtHome: true, dropoffX: 266, dropoffY: 186, tagX: 216, tagY: 238,
+        defaultMessages: { idle: "拿著紅筆待命，隨時把關二審", working: "紅筆嚴格執行 5B 二審中…", alert: "⚠️ 二審驗算異常！需人工覆核" },
+        vestColor: "#18181b", pantsColor: "#18181b", eyeColor: "#e11d48"
+      },
+      {
+        id: "postman", myth: "kiara", name: "Kiara・通知郵差", subtitle: "Discord 機器人警報", color: "#f97316",
+        floor: "1F", homeX: 452, homeY: 94, seatedAtHome: false, dropoffX: 432, dropoffY: 112, tagX: 442, tagY: 117,
+        defaultMessages: { idle: "守著信箱喝熱茶，隨時起飛！", working: "拍拍翅膀推送 Discord 通知…", alert: "⚠️ 緊急警報！我馬上飛去送！" },
+        vestColor: "#ea580c", pantsColor: "#7c2d12", eyeColor: "#7c3aed"
+      }
+    ];
+
+    const VALID_STATUSES = new Set(["idle", "working", "alert"]);
+    const STATUS_LABELS = { idle: "待機", working: "工作中", alert: "異常警報" };
+
+    const agentMap = new Map();
+    AGENT_DEFS.forEach((def) => {
+      agentMap.set(def.id, {
+        ...def,
+        status: "idle",
+        message: def.defaultMessages.idle,
+        updatedAt: Date.now(),
+        curX: def.homeX,
+        curY: def.homeY,
+        facing: "down",
+        activity: "home",
+        seatedNow: def.seatedAtHome,
+        path: [],
+        walkSpeed: 1.45,
+        onArrive: null,
+        holdingFolder: false,
+        folderColor: "#f59e0b",
+        nodTimer: 0,
+        chatBubble: "",
+        chatTimer: 0,
+        chatPartnerId: null,
+        chattingTimer: 0,
+        chatCooldown: 60,
+        assignedSpot: null
+      });
+    });
+
+    const state = {
+      currentFloor: "1F",
+      logs: [],
+      logFilter: "all",
+      selectedAgentId: null,
+      soundEnabled: false,
+      simTimers: [],
+      simModeActive: false,
+      particles: [],
+      paperPlanes: [],
+      sparkles: [],
+      mobileZoomed: false,
+      // 2F Library Data
+      libraryRows: [],
+      librarySummary: {
+        total: 0,
+        passCount: 0,
+        passRate: 0,
+        svgCount: 0,
+        todayCount: 0,
+        byVolume: {}
+      },
+      // VI. API Quota State
+      apiModels: DEFAULT_API_MODELS.map((m) => ({ ...m })),
+      // Data source config
+      config: {
+        mode: "mock", // 'mock' | 'live'
+        sheetUrl: "",
+        apiUsageUrl: ""
+      },
+      syncTimerId: null
+    };
+
+    /* =========================================================================
+       4. OPTIONAL 8-BIT WEB AUDIO SYNTH
+       ========================================================================= */
+    let audioCtx = null;
+
+    function playChiptune(kind) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const tone = (freq, offset, dur, type = "square", vol = 0.04) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + offset);
+          gain.gain.setValueAtTime(vol, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur);
+        };
+
+        if (kind === "working") { tone(523.25, 0, 0.08, "triangle", 0.05); tone(659.25, 0.07, 0.1, "triangle", 0.05); }
+        else if (kind === "delivery") { tone(587.33, 0, 0.06, "triangle", 0.04); tone(783.99, 0.06, 0.09, "triangle", 0.04); }
+        else if (kind === "alert") { tone(660, 0, 0.1, "square", 0.035); tone(440, 0.11, 0.14, "square", 0.035); tone(660, 0.25, 0.12, "square", 0.035); }
+        else if (kind === "book") { tone(659.25, 0, 0.06, "triangle", 0.045); tone(880, 0.06, 0.11, "triangle", 0.045); }
+        else { tone(440, 0, 0.07, "sine", 0.04); tone(587.33, 0.07, 0.09, "sine", 0.04); }
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       5. 2F LIBRARY STATS ENGINE & GOOGLE SHEETS CSV/JSON SYNC
+       ========================================================================= */
+    function detectVolumeKey(unitText = "") {
+      const s = String(unitText || "");
+      for (const vol of VOLUMES) {
+        if (s.includes(vol.key)) return vol.key;
+      }
+      // Fallback aliases (e.g. 7上 / 國一上 / 8下)
+      if (/7上|國一上/.test(s)) return "七上";
+      if (/7下|國一下/.test(s)) return "七下";
+      if (/8上|國二上/.test(s)) return "八上";
+      if (/8下|國二下/.test(s)) return "八下";
+      if (/9上|國三上/.test(s)) return "九上";
+      if (/9下|國三下/.test(s)) return "九下";
+      return "七上";
+    }
+
+    function isReviewAlert(val) {
+      const s = String(val || "").trim();
+      return /人工|覆核|異常|失敗|退回|未通過|待審/.test(s);
+    }
+
+    function isDedupWarn(val) {
+      const s = String(val || "").trim();
+      return /重複|疑似|高相似|警告/.test(s);
+    }
+
+    function hasSvgContent(val) {
+      const s = String(val || "").trim();
+      return s.length > 0 && s !== "無" && s !== "false" && s !== "0" && s !== "-";
+    }
+
+    /**
+     * 核心公開介面：傳入對應 Google Sheets 欄位的題庫陣列，自動重算 2F 六座書架與中央統計台！
+     * 支援欄位：題目ID、來源、課綱單元、難易度、驗算狀態、查重狀態、最高相似度、建立時間、圖片SVG
+     */
+    function updateLibraryStats(rows) {
+      if (!Array.isArray(rows)) {
+        console.warn("[AI Office] updateLibraryStats(rows) 需要傳入陣列格式");
+        return false;
+      }
+
+      state.libraryRows = rows;
+      const todayStr = getTodayDateStr();
+      const byVolume = {};
+
+      VOLUMES.forEach((v) => {
+        byVolume[v.key] = {
+          key: v.key,
+          rows: [],
+          total: 0,
+          diff: { 易: 0, 中: 0, 難: 0 },
+          review: { pass: 0, alert: 0 },
+          dedup: { pass: 0, warn: 0 },
+          svgCount: 0,
+          todayCount: 0,
+          unitCounts: {},
+          flaggedRows: [],
+          lamp: "idle" // 'idle' | 'ok' | 'yellow' | 'red'
+        };
+      });
+
+      let passCount = 0;
+      let svgCount = 0;
+      let todayCount = 0;
+
+      rows.forEach((row) => {
+        const unitRaw = String(row["課綱單元"] || row.unit || "").trim();
+        const volKey = detectVolumeKey(unitRaw);
+        const bucket = byVolume[volKey];
+        bucket.rows.push(row);
+        bucket.total++;
+
+        // Difficulty
+        const diffRaw = String(row["難易度"] || row.difficulty || "中").trim();
+        if (diffRaw.includes("易") || diffRaw.includes("簡")) bucket.diff["易"]++;
+        else if (diffRaw.includes("難") || diffRaw.includes("挑")) bucket.diff["難"]++;
+        else bucket.diff["中"]++;
+
+        // Review & Dedup Status
+        const revAlert = isReviewAlert(row["驗算狀態"] || row.reviewStatus);
+        const dupWarn = isDedupWarn(row["查重狀態"] || row.dedupStatus);
+
+        if (revAlert) bucket.review.alert++;
+        else bucket.review.pass++;
+
+        if (dupWarn) bucket.dedup.warn++;
+        else bucket.dedup.pass++;
+
+        if (!revAlert && !dupWarn) passCount++;
+        else bucket.flaggedRows.push(row);
+
+        // SVG check
+        if (hasSvgContent(row["圖片SVG"] || row.svg)) {
+          bucket.svgCount++;
+          svgCount++;
+        }
+
+        // Today check
+        const created = String(row["建立時間"] || row.createdAt || "");
+        if (created.includes(todayStr) || created.includes(todayStr.replace(/-/g, "/"))) {
+          bucket.todayCount++;
+          todayCount++;
+        }
+
+        // Unit breakdown
+        const cleanUnit = unitRaw.replace(/^(七上|七下|八上|八下|九上|九下)\s*/, "") || "未分類單元";
+        bucket.unitCounts[cleanUnit] = (bucket.unitCounts[cleanUnit] || 0) + 1;
+      });
+
+      VOLUMES.forEach((v) => {
+        const b = byVolume[v.key];
+        if (b.review.alert > 0) b.lamp = "red";
+        else if (b.dedup.warn > 0) b.lamp = "yellow";
+        else if (b.total > 0) b.lamp = "ok";
+        else b.lamp = "idle";
+      });
+
+      const total = rows.length;
+      state.librarySummary = {
+        total,
+        passCount,
+        passRate: total > 0 ? Math.round((passCount / total) * 100) : 0,
+        svgCount,
+        todayCount,
+        byVolume
+      };
+
+      if (state.config.mode === "mock") {
+        const hintEl = document.getElementById("librarySyncHint");
+        if (hintEl) hintEl.textContent = `題庫狀態：模擬資料（${total} 題）`;
+      }
+      syncLibraryOverlays();
+      return true;
+    }
+
+    /**
+     * 核心公開介面：更新頂部 4 個主力模型的今日 API 額度進度條。
+     * @param {Array<{model?:string, 模型?:string, used?:number, 已用?:number, limit?:number, 上限?:number}>} usageArray
+     */
+    function updateApiUsage(usageArray) {
+      if (!Array.isArray(usageArray)) return false;
+
+      usageArray.forEach((entry) => {
+        const name = String(entry.model || entry["模型"] || entry.name || "").trim();
+        const usedVal = Number(entry.used ?? entry["已用"] ?? entry["已用次數"] ?? NaN);
+        const limitVal = Number(entry.limit ?? entry["上限"] ?? entry["每日上限"] ?? NaN);
+
+        const target = state.apiModels.find(
+          (m) => m.model.toLowerCase() === name.toLowerCase() || m.id === entry.id || name.includes(m.model)
+        );
+        if (target) {
+          if (!Number.isNaN(usedVal)) target.used = Math.max(0, usedVal);
+          if (!Number.isNaN(limitVal) && limitVal > 0) target.limit = limitVal;
+        }
+      });
+
+      renderApiQuotaBoard();
+      return true;
+    }
+
+    function incrementApiUsage(deltas) {
+      Object.entries(deltas).forEach(([id, amount]) => {
+        const m = state.apiModels.find((item) => item.id === id);
+        if (m) m.used = Math.min(m.limit, m.used + amount);
+      });
+      renderApiQuotaBoard();
+    }
+
+    function renderApiQuotaBoard() {
+      const grid = document.getElementById("apiQuotaGrid");
+      grid.innerHTML = state.apiModels
+        .map((m) => {
+          const usedRatio = Math.min(1, m.used / Math.max(1, m.limit));
+          const remainPct = Math.max(0, Math.round((1 - usedRatio) * 100));
+          const isLow = remainPct < 20;
+          const isWarn = !isLow && remainPct < 50;
+
+          const barColor = isLow ? "#f97316" : isWarn ? "#f59e0b" : "#22c55e";
+          const pctClass = isLow ? "crit" : isWarn ? "warn" : "ok";
+          const warnTag = isLow ? "⚠️ 偏低" : `剩 ${remainPct}%`;
+
+          return `
+            <div class="api-card ${isLow ? "low-quota" : ""}">
+              <div class="api-card-top">
+                <span class="api-model-name" title="${escapeHtml(m.model)}">${escapeHtml(m.model)}</span>
+                <span class="api-pct ${pctClass}">${warnTag}</span>
+              </div>
+              <div class="api-bar-track">
+                <div class="api-bar-fill" style="width:${Math.round(usedRatio * 100)}%; background:${barColor};"></div>
+              </div>
+              <div class="api-card-sub">
+                <span>已用 ${m.used} / ${m.limit}</span>
+                <span>${remainPct}%</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // RFC-4180 compliant lightweight CSV parser for Google Sheets Published CSV
+    function parseCSVToObjects(csvText) {
+      const rows = [];
+      let cur = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { cur.push(field); field = ""; }
+          else if (ch === "\r" && next === "\n") { cur.push(field); rows.push(cur); cur = []; field = ""; i++; }
+          else if (ch === "\n") { cur.push(field); rows.push(cur); cur = []; field = ""; }
+          else field += ch;
+        }
+      }
+      if (field.length > 0 || cur.length > 0) {
+        cur.push(field);
+        rows.push(cur);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.replace(/^\uFEFF/, "").trim());
+      return rows
+        .slice(1)
+        .filter((r) => r.some((cell) => cell.trim() !== ""))
+        .map((r) => {
+          const obj = {};
+          headers.forEach((h, idx) => { obj[h] = (r[idx] || "").trim(); });
+          return obj;
+        });
+    }
+
+    async function fetchSheetOrJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const trimmed = text.trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        return JSON.parse(trimmed);
+      }
+      return parseCSVToObjects(text);
+    }
+
+    async function syncLiveGoogleSheets(manual = false) {
+      if (state.config.mode !== "live" || !state.config.sheetUrl) return;
+      const syncStatusMsg = document.getElementById("syncStatusMsg");
+      const librarySyncHint = document.getElementById("librarySyncHint");
+      try {
+        const data = await fetchSheetOrJson(state.config.sheetUrl);
+        const rows = Array.isArray(data) ? data : data.rows || data.data || [];
+        updateLibraryStats(rows);
+
+        if (!Array.isArray(data) && Array.isArray(data.apiUsage)) {
+          updateApiUsage(data.apiUsage);
+        } else if (state.config.apiUsageUrl) {
+          const apiData = await fetchSheetOrJson(state.config.apiUsageUrl);
+          const apiRows = Array.isArray(apiData) ? apiData : apiData.rows || apiData.data || [];
+          updateApiUsage(apiRows);
+        }
+
+        const nowStr = formatTime(new Date());
+        librarySyncHint.textContent = `Google Sheets 已同步（${rows.length} 題・${nowStr}）`;
+        syncStatusMsg.textContent = `✅ 同步成功！共載入 ${rows.length} 題（${nowStr}），每 60 秒自動背景更新。`;
+        if (manual) {
+          appendLog({ id: "system", name: "雲端同步", color: "#0d9488" }, "working", `成功從 Google Sheets 載入 ${rows.length} 筆題庫資料`);
+        }
+      } catch (err) {
+        librarySyncHint.textContent = `⚠️ 雲端同步失敗（保留目前快取）`;
+        syncStatusMsg.textContent = `⚠️ 讀取失敗（${err.message}），請確認網址已發佈為公開 CSV 或啟用 GAS CORS。`;
+      }
+    }
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.config.mode = parsed.mode === "live" ? "live" : "mock";
+          state.config.sheetUrl = parsed.sheetUrl || "";
+          state.config.apiUsageUrl = parsed.apiUsageUrl || "";
+        }
+      } catch (_) {}
+      applyDataSourceUI();
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
+      } catch (_) {}
+      applyDataSourceUI();
+    }
+
+    function applyDataSourceUI() {
+      const isLive = state.config.mode === "live" && Boolean(state.config.sheetUrl);
+      document.getElementById("dataSourceBtn").textContent = isLive ? "📡 資料來源：Sheets" : "📡 資料來源：模擬";
+      const badge = document.getElementById("apiSyncBadge");
+      badge.textContent = isLive ? "Google Sheets 自動同步 (60s)" : "模擬記帳模式";
+      badge.classList.toggle("live", isLive);
+
+      document.getElementById("modeMockBtn").className = `btn-pixel ${!isLive ? "btn-primary" : "btn-quiet"}`;
+      document.getElementById("modeLiveBtn").className = `btn-pixel ${isLive ? "btn-primary" : "btn-quiet"}`;
+      document.getElementById("sheetUrlInput").value = state.config.sheetUrl;
+      document.getElementById("apiUsageUrlInput").value = state.config.apiUsageUrl;
+
+      if (state.syncTimerId) {
+        clearInterval(state.syncTimerId);
+        state.syncTimerId = null;
+      }
+
+      if (isLive) {
+        syncLiveGoogleSheets(false);
+        state.syncTimerId = setInterval(() => syncLiveGoogleSheets(false), 60000);
+      } else {
+        document.getElementById("librarySyncHint").textContent = `題庫狀態：內建模擬資料（${state.libraryRows.length} 題）`;
+      }
+    }
+
+    /* =========================================================================
+       6. WAYPOINT CORRIDOR PATHFINDING, HAND-DELIVERY & 3-FLOOR STAIRS
+       ========================================================================= */
+    function buildCorridorPath(fromX, fromY, toX, toY) {
+      const dist = Math.hypot(toX - fromX, toY - fromY);
+      if (dist < 10) return [{ x: toX, y: toY }];
+      const pts = [];
+      const needCorridor =
+        Math.abs(fromY - toY) > 22 ||
+        (fromY < CORRIDOR_Y && toY > CORRIDOR_Y) ||
+        (fromY > CORRIDOR_Y && toY < CORRIDOR_Y) ||
+        Math.abs(fromX - toX) > 65;
+
+      if (needCorridor) {
+        let exitX = fromX;
+        if (fromY > 165 && fromX < 134) exitX = 136;
+        if (fromY > 165 && fromX > 162 && fromX < 270) exitX = 274;
+        if (Math.abs(exitX - fromX) > 6) pts.push({ x: exitX, y: fromY });
+        pts.push({ x: exitX, y: CORRIDOR_Y });
+
+        let entryX = toX;
+        if (toY > 165 && toX < 134) entryX = 136;
+        if (toY > 165 && toX > 162 && toX < 270) entryX = 274;
+        pts.push({ x: entryX, y: CORRIDOR_Y });
+        if (Math.abs(entryX - toX) > 6) pts.push({ x: entryX, y: toY });
+      }
+      pts.push({ x: toX, y: toY });
+      return pts;
+    }
+
+    function sendAgentTo(agent, targetX, targetY, options = {}) {
+      agent.seatedNow = false;
+      agent.activity = options.activity || "walking";
+      agent.walkSpeed = options.speed || 1.5;
+      agent.path = buildCorridorPath(agent.curX, agent.curY, targetX, targetY);
+      agent.onArrive = options.onArrive || null;
+    }
+
+    function sendAgentHome(agent, onArrive = null, speed = 1.65) {
+      agent.assignedSpot = null;
+      const dist = Math.hypot(agent.curX - agent.homeX, agent.curY - agent.homeY);
+      if (dist < 3 && agent.floor === "1F") {
+        agent.curX = agent.homeX;
+        agent.curY = agent.homeY;
+        agent.seatedNow = agent.seatedAtHome;
+        agent.activity = "home";
+        agent.facing = "down";
+        agent.path = [];
+        agent.onArrive = null;
+        if (onArrive) onArrive();
+        return;
+      }
+      sendAgentTo(agent, agent.homeX, agent.homeY, {
+        activity: "walking",
+        speed,
+        onArrive: () => {
+          agent.seatedNow = agent.seatedAtHome;
+          agent.activity = "home";
+          agent.facing = "down";
+          if (onArrive) onArrive();
+        }
+      });
+    }
+
+    function performPhysicalDelivery(fromId, toId, nextStatus, nextMessage, options = {}) {
+      const sender = agentMap.get(fromId);
+      const receiver = agentMap.get(toId);
+      if (!sender || !receiver) return false;
+      releaseChatLock(sender);
+      releaseChatLock(receiver);
+
+      if (sender.floor !== "1F") { sender.floor = "1F"; sender.curX = STAIR_LANDING.x; sender.curY = STAIR_LANDING.y; }
+      if (receiver.floor !== "1F") { receiver.floor = "1F"; receiver.curX = STAIR_LANDING.x; receiver.curY = STAIR_LANDING.y; }
+      sendAgentHome(receiver, null, 2.0);
+
+      sender.status = "idle";
+      sender.holdingFolder = true;
+      sender.folderColor = sender.color;
+      sender.chatBubble = options.deliveryText || `📂 親手送卷宗給${receiver.name}…`;
+      sender.chatTimer = 260;
+
+      appendLog(sender, "working", `📂 抱著資料走去交棒給「${receiver.name}」`);
+      playChiptune("delivery");
+
+      sendAgentTo(sender, receiver.dropoffX, receiver.dropoffY, {
+        activity: "delivering",
+        speed: 1.85,
+        onArrive: () => {
+          sender.activity = "handoff";
+          sender.facing = receiver.homeX < sender.curX ? "left" : "right";
+          receiver.facing = sender.curX < receiver.curX ? "left" : "right";
+          sender.nodTimer = 28;
+          receiver.nodTimer = 32;
+          sender.chatBubble = "請查收這份題稿！";
+          sender.chatTimer = 55;
+          receiver.chatBubble = "收到！點頭確認 ✓";
+          receiver.chatTimer = 50;
+
+          spawnSparkle((sender.curX + receiver.curX) / 2, receiver.curY - 6, receiver.color);
+          playChiptune("delivery");
+
+          setTimeout(() => {
+            sender.holdingFolder = false;
+            receiver.facing = "down";
+            applyStatusImmediately(receiver, nextStatus, nextMessage, options);
+            sendAgentHome(sender, () => {
+              if (sender.status === "idle") sender.message = sender.defaultMessages.idle;
+              syncDOM();
+            }, 1.55);
+          }, 560);
+        }
+      });
+
+      syncDOM();
+      return true;
+    }
+
+    /**
+     * 跨樓層樓梯移動（支援 1F / 2F / 3F）
+     */
+    function moveAgentToFloor(agentId, targetFloor, destX, destY, onComplete = null) {
+      const agent = agentMap.get(agentId);
+      if (!agent || !["1F", "2F", "3F"].includes(targetFloor)) return false;
+
+      if (agent.floor === targetFloor) {
+        if (destX != null && destY != null) {
+          sendAgentTo(agent, destX, destY, {
+            activity: "home",
+            speed: 1.65,
+            onArrive: () => {
+              agent.activity = "home";
+              if (onComplete) onComplete(agent);
+              syncDOM();
+            }
+          });
+        } else if (onComplete) {
+          onComplete(agent);
+        }
+        return true;
+      }
+
+      agent.chatBubble = `🪜 走樓梯前往 ${targetFloor}…`;
+      agent.chatTimer = 150;
+      appendLog(agent, "idle", `走往樓梯口，移動至 ${targetFloor}`);
+
+      sendAgentTo(agent, STAIR_LANDING.x, STAIR_LANDING.y, {
+        activity: "stairs",
+        speed: 1.75,
+        onArrive: () => {
+          agent.path = [{ x: STAIR_TOP.x, y: STAIR_TOP.y }];
+          agent.onArrive = () => {
+            agent.floor = targetFloor;
+            agent.curX = STAIR_TOP.x;
+            agent.curY = STAIR_TOP.y;
+            playChiptune("idle");
+
+            const fallbackSpot =
+              targetFloor === "2F" ? { x: 174, y: 106 } :
+              targetFloor === "3F" ? { x: 245, y: 126 } :
+              { x: agent.homeX, y: agent.homeY };
+
+            const tx = destX ?? fallbackSpot.x;
+            const ty = destY ?? fallbackSpot.y;
+
+            agent.path = [{ x: STAIR_LANDING.x, y: STAIR_LANDING.y }];
+            agent.onArrive = () => {
+              if (targetFloor === "1F" && destX == null) {
+                sendAgentHome(agent, () => { if (onComplete) onComplete(agent); });
+              } else {
+                sendAgentTo(agent, tx, ty, {
+                  activity: "home",
+                  speed: 1.6,
+                  onArrive: () => {
+                    agent.activity = "home";
+                    if (onComplete) onComplete(agent);
+                    syncDOM();
+                  }
+                });
+              }
+            };
+            syncDOM();
+          };
+        }
+      });
+
+      syncDOM();
+      return true;
+    }
+
+    /**
+     * 讓圖書館員（librarian）抱著新題卷宗，前往 2F 對應冊別書架前歸檔放書！
+     */
+    function dispatchLibrarianToShelf(volumeKey, bubbleText, isAlert = false) {
+      const vol = VOLUME_MAP.get(volumeKey);
+      const librarian = agentMap.get("librarian");
+      if (!vol || !librarian) return;
+
+      librarian.holdingFolder = true;
+      librarian.folderColor = vol.spines[0];
+      librarian.chatBubble = bubbleText;
+      librarian.chatTimer = 240;
+
+      const arriveAtShelf = () => {
+        librarian.facing = vol.librarianSpot.facing;
+        librarian.nodTimer = 32;
+        librarian.holdingFolder = false;
+        librarian.status = isAlert ? "alert" : "working";
+        librarian.message = bubbleText;
+        spawnSparkle(vol.x + vol.w / 2, vol.y + 22, isAlert ? "#ef4444" : "#fde047");
+        playChiptune(isAlert ? "alert" : "book");
+        syncDOM();
+
+        scheduleStep(2200, () => {
+          if (librarian.status !== "alert") {
+            librarian.status = "idle";
+            librarian.message = librarian.defaultMessages.idle;
+            syncDOM();
+          }
+        });
+      };
+
+      if (librarian.floor === "2F") {
+        sendAgentTo(librarian, vol.librarianSpot.x, vol.librarianSpot.y, {
+          activity: "delivering",
+          speed: 1.85,
+          onArrive: arriveAtShelf
+        });
+      } else {
+        // If user is already viewing 2F, emerge cleanly from 2F stairwell and walk to shelf!
+        if (state.currentFloor === "2F") {
+          librarian.floor = "2F";
+          librarian.curX = STAIR_LANDING.x;
+          librarian.curY = STAIR_LANDING.y;
+          sendAgentTo(librarian, vol.librarianSpot.x, vol.librarianSpot.y, {
+            activity: "delivering",
+            speed: 1.85,
+            onArrive: arriveAtShelf
+          });
+        } else {
+          moveAgentToFloor("librarian", "2F", vol.librarianSpot.x, vol.librarianSpot.y, arriveAtShelf);
+        }
+      }
+      syncDOM();
+    }
+
+    function spawnSparkle(x, y, color) {
+      for (let i = 0; i < 7; i++) {
+        const angle = (Math.PI * 2 * i) / 7;
+        state.sparkles.push({ x, y, vx: Math.cos(angle) * 0.6, vy: Math.sin(angle) * 0.6 - 0.25, life: 26, color });
+      }
+    }
+
+    function spawnPaperPlane(isAlert) {
+      state.paperPlanes.push({
+        x: 446, y: 80, vx: 0.65 + Math.random() * 0.3, vy: -0.45 - Math.random() * 0.2,
+        life: 0, maxLife: 56, color: isAlert ? "#fca5a5" : "#93c5fd", accent: isAlert ? "#dc2626" : "#4f46e5"
+      });
+    }
+
+    /* =========================================================================
+       7. PUBLIC API FOR N8N & FLOOR SWITCHING
+       ========================================================================= */
+    function applyStatusImmediately(agent, status, message, options = {}) {
+      const cleanMsg =
+        typeof message === "string" && message.trim().length > 0 ? message.trim() : agent.defaultMessages[status];
+      const prevStatus = agent.status;
+      if (status === "working" || status === "alert") {
+        releaseChatLock(agent);
+        agent.chatBubble = "";
+        agent.chatTimer = 0;
+      }
+      agent.status = status;
+      agent.message = cleanMsg;
+      agent.updatedAt = Date.now();
+
+      if (status === "working" || status === "alert") {
+        if (agent.floor !== "1F" && state.currentFloor === "1F") {
+          agent.floor = "1F";
+          agent.curX = STAIR_LANDING.x;
+          agent.curY = STAIR_LANDING.y;
+        }
+        if (agent.floor === "1F") sendAgentHome(agent, null, 2.15);
+      }
+
+      if (agent.id === "postman" && (status === "working" || status === "alert")) {
+        spawnPaperPlane(status === "alert");
+      }
+
+      if (!options.silentLog) appendLog(agent, status, cleanMsg);
+      if (prevStatus !== status) playChiptune(status);
+      syncDOM();
+    }
+
+    function updateAgentStatus(agentId, status, message, options = {}) {
+      const agent = agentMap.get(agentId);
+      if (!agent) return false;
+      if (!VALID_STATUSES.has(status)) return false;
+
+      const cleanMsg =
+        typeof message === "string" && message.trim().length > 0 ? message.trim() : agent.defaultMessages[status];
+
+      if (options.fromAgent && agentMap.has(options.fromAgent) && options.fromAgent !== agentId) {
+        return performPhysicalDelivery(options.fromAgent, agentId, status, cleanMsg, options);
+      }
+      applyStatusImmediately(agent, status, cleanMsg, options);
+      return true;
+    }
+
+    function setAllAgentsIdle(logSummary = "所有自動化任務完成，全體回到待機自由互動狀態") {
+      clearSimulationTimers();
+      state.simModeActive = false;
+      agentMap.forEach((agent) => {
+        releaseChatLock(agent);
+        agent.status = "idle";
+        agent.message = agent.defaultMessages.idle;
+        agent.holdingFolder = false;
+        agent.chatBubble = "";
+        agent.chatTimer = 0;
+        if (agent.floor !== "1F") {
+          agent.floor = "1F";
+          agent.curX = agent.homeX;
+          agent.curY = agent.homeY;
+        }
+        sendAgentHome(agent, null, 1.5);
+      });
+      appendLog({ id: "system", name: "系統總控", color: "#8b6343" }, "idle", logSummary);
+      playChiptune("idle");
+      syncDOM();
+    }
+
+    function setFloor(floorName) {
+      if (!["1F", "2F", "3F"].includes(floorName)) return;
+      state.currentFloor = floorName;
+
+      ["1F", "2F", "3F"].forEach((fl) => {
+        const btn = document.getElementById(`btnFloor${fl}`);
+        btn.classList.toggle("active", fl === floorName);
+        btn.setAttribute("aria-selected", String(fl === floorName));
+      });
+
+      document.getElementById("stageFloorBadge").textContent = floorName;
+      const descMap = {
+        "1F": "命題辦公室・5 個專屬工位、圓桌會議區、休息沙發區與往 2F 樓梯",
+        "2F": "動態題庫圖書館・翰林六冊書架（點擊查看明細）與中央雙向細目統計台",
+        "3F": "預留擴建區・未來可新增科展分析員／教甄錯題管家"
+      };
+      document.getElementById("stageFloorDesc").textContent = descMap[floorName];
+
+      // Put librarian on 2F nicely when browsing 2F if librarian is idle
+      const lib = agentMap.get("librarian");
+      if (floorName === "2F" && lib.status === "idle" && lib.floor === "1F" && !state.simModeActive) {
+        lib.floor = "2F";
+        lib.curX = 342;
+        lib.curY = 142;
+        lib.facing = "left";
+      } else if (floorName === "1F" && lib.status === "idle" && lib.floor === "2F" && !state.simModeActive) {
+        lib.floor = "1F";
+        lib.curX = lib.homeX;
+        lib.curY = lib.homeY;
+      }
+
+      playChiptune("idle");
+      buildFloorOverlays();
+      syncDOM();
+    }
+
+    window.updateAgentStatus = updateAgentStatus;
+    window.setAllAgentsIdle = setAllAgentsIdle;
+    window.moveAgentToFloor = moveAgentToFloor;
+    window.setFloor = setFloor;
+    window.updateLibraryStats = updateLibraryStats;
+    window.updateApiUsage = updateApiUsage;
+
+    /* =========================================================================
+       8. SIMULATION SCENARIOS (1F HANDOFF + 2F LIBRARY + API QUOTA INCREMENT)
+       ========================================================================= */
+    function clearSimulationTimers() {
+      state.simTimers.forEach((id) => clearTimeout(id));
+      state.simTimers = [];
+    }
+
+    function scheduleStep(delayMs, fn) {
+      const id = setTimeout(fn, delayMs);
+      state.simTimers.push(id);
+    }
+
+    function gatherForMeetingAndLounge() {
+      clearSimulationTimers();
+      state.simModeActive = false;
+      if (state.currentFloor !== "1F") setFloor("1F");
+
+      const idleAgents = [...agentMap.values()].filter((a) => a.status === "idle" && a.activity !== "delivering");
+      idleAgents.forEach((a) => {
+        if (a.floor !== "1F") { a.floor = "1F"; a.curX = STAIR_LANDING.x; a.curY = STAIR_LANDING.y; }
+      });
+
+      const meetingList = idleAgents.slice(0, 3);
+      const loungeList = idleAgents.slice(3);
+
+      meetingList.forEach((agent, idx) => {
+        const seat = MEETING_SEATS[idx % MEETING_SEATS.length];
+        agent.assignedSpot = { type: "meeting", idx };
+        agent.chatBubble = "";
+        agent.chatTimer = 0;
+        sendAgentTo(agent, seat.x, seat.y, {
+          activity: "walking",
+          speed: 1.35,
+          onArrive: () => {
+            agent.activity = "meeting";
+            agent.facing = seat.facing;
+            scheduleStep(idx * 2300, () => {
+              if (agent.activity === "meeting" && agent.status === "idle") {
+                meetingList.forEach((m) => { if (m !== agent) m.chatTimer = 0; });
+                agent.chatBubble = MEETING_CHATS[idx % MEETING_CHATS.length];
+                agent.chatTimer = 130;
+              }
+            });
+          }
+        });
+      });
+
+      loungeList.forEach((agent, idx) => {
+        const spot = LOUNGE_SPOTS[idx % LOUNGE_SPOTS.length];
+        agent.assignedSpot = { type: "lounge", idx };
+        agent.chatBubble = "";
+        agent.chatTimer = 0;
+        sendAgentTo(agent, spot.x, spot.y, {
+          activity: "walking",
+          speed: 1.3,
+          onArrive: () => {
+            agent.activity = "lounge";
+            agent.facing = spot.facing;
+            agent.seatedNow = spot.seated;
+            scheduleStep(900 + idx * 2400, () => {
+              if (agent.activity === "lounge" && agent.status === "idle") {
+                loungeList.forEach((l) => { if (l !== agent) l.chatTimer = 0; });
+                agent.chatBubble = IDLE_CHATS[idx % IDLE_CHATS.length];
+                agent.chatTimer = 130;
+              }
+            });
+          }
+        });
+      });
+
+      appendLog({ id: "system", name: "辦公室日常", color: "#4f46e5" }, "idle", "小人們走往圓桌會議區討論與沙發區喝咖啡 ☕");
+      syncDOM();
+    }
+
+    function runSimOneQuestion() {
+      clearSimulationTimers();
+      state.simModeActive = true;
+      if (state.currentFloor !== "1F") setFloor("1F");
+
+      // Mock mode: automatically consume 1 unit on each model in the pipeline!
+      if (state.config.mode === "mock") {
+        incrementApiUsage({
+          gemini_3_5_flash_lite: 1,
+          gemini_3_1_flash_lite: 1,
+          gemini_3_8_flash: 1,
+          gemini_embedding_2: 1
+        });
+      }
+
+      agentMap.forEach((a) => {
+        a.status = "idle";
+        a.holdingFolder = false;
+        a.chatBubble = "";
+        a.chatTimer = 0;
+        if (a.floor !== "1F") { a.floor = "1F"; a.curX = a.homeX; a.curY = a.homeY; }
+        sendAgentHome(a, null, 2.0);
+      });
+      syncDOM();
+
+      updateAgentStatus("pdf_parser", "working", "掃描考卷 PDF 並抽取題幹…");
+
+      scheduleStep(2200, () => {
+        updateAgentStatus("question_author", "working", "步驟 1～4：改編題幹與詳解中…", {
+          fromAgent: "pdf_parser",
+          deliveryText: "📂 送交 PDF 拆題稿給命題老師"
+        });
+      });
+
+      scheduleStep(7500, () => {
+        updateAgentStatus("librarian", "working", "比對 Embedding 2 向量查重中…", {
+          fromAgent: "question_author",
+          deliveryText: "📂 送交改編草稿給圖書館員"
+        });
+      });
+
+      scheduleStep(13000, () => {
+        updateAgentStatus("review_director", "working", "步驟 5：驗算解答與難度審核…", {
+          fromAgent: "librarian",
+          deliveryText: "📂 遞交查重通過報告（0.31）"
+        });
+      });
+
+      scheduleStep(18600, () => {
+        updateAgentStatus("postman", "working", "推送 Discord 命題完成通知…", {
+          fromAgent: "review_director",
+          deliveryText: "📂 交付定稿通知郵差發送"
+        });
+      });
+
+      scheduleStep(24000, () => {
+        updateAgentStatus("postman", "idle", "Discord 通知已送達！");
+        state.simModeActive = false;
+      });
+    }
+
+    function runSimSecondReview() {
+      clearSimulationTimers();
+      state.simModeActive = true;
+      if (state.currentFloor !== "1F") setFloor("1F");
+
+      if (state.config.mode === "mock") {
+        incrementApiUsage({
+          gemini_3_1_flash_lite: 1,
+          gemini_3_8_flash: 1,
+          gemini_embedding_2: 1
+        });
+      }
+
+      agentMap.forEach((a) => {
+        a.status = "idle";
+        a.holdingFolder = false;
+        a.chatBubble = "";
+        if (a.floor !== "1F") { a.floor = "1F"; a.curX = a.homeX; a.curY = a.homeY; }
+      });
+      syncDOM();
+
+      const trio = ["question_author", "review_director", "librarian"];
+      trio.forEach((id, i) => {
+        const ag = agentMap.get(id);
+        const seat = MEETING_SEATS[i];
+        sendAgentTo(ag, seat.x, seat.y, {
+          activity: "walking",
+          speed: 1.7,
+          onArrive: () => {
+            ag.activity = "meeting";
+            ag.facing = seat.facing;
+            scheduleStep(i * 1100, () => {
+              if (ag.activity === "meeting") {
+                trio.forEach((oid) => { const o = agentMap.get(oid); if (o && o !== ag) o.chatTimer = 0; });
+                ag.chatBubble =
+                  id === "review_director" ? "這題啟動 5B 二審，條件再微調一下！" :
+                  id === "question_author" ? "了解！我立刻回桌修改幾何參數" :
+                  "修好後我再跑一次向量查重 ✓";
+                ag.chatTimer = 90;
+              }
+            });
+          }
+        });
+      });
+
+      appendLog({ id: "system", name: "二審協作", color: "#d97706" }, "working", "審查主任召集圓桌會議同步 5B 二審意見（API 用量 +1）");
+
+      scheduleStep(3800, () => {
+        updateAgentStatus("question_author", "working", "依 5B 二審建議修正題幹中…", {
+          fromAgent: "review_director",
+          deliveryText: "📂 遞交 5B 二審修正建議單"
+        });
+      });
+
+      scheduleStep(9200, () => {
+        updateAgentStatus("review_director", "working", "5B 二審複驗解答無誤中…", {
+          fromAgent: "question_author",
+          deliveryText: "📂 送回修訂定稿供 5B 複驗"
+        });
+      });
+
+      scheduleStep(14800, () => {
+        updateAgentStatus("postman", "working", "發送 Discord：5B 二審定稿入庫！", {
+          fromAgent: "review_director",
+          deliveryText: "📂 交付二審定稿通知郵差"
+        });
+      });
+
+      scheduleStep(20200, () => {
+        updateAgentStatus("postman", "idle", "二審入庫通知已發送");
+        state.simModeActive = false;
+      });
+    }
+
+    function runSimHumanAlert() {
+      clearSimulationTimers();
+      state.simModeActive = true;
+      if (state.currentFloor !== "1F") setFloor("1F");
+
+      updateAgentStatus("pdf_parser", "idle", "待命中", { silentLog: true });
+      updateAgentStatus("question_author", "idle", "等待人工覆核指示", { silentLog: true });
+      updateAgentStatus("librarian", "alert", "⚠️ 查重發現高相似度（0.89）！");
+
+      scheduleStep(900, () => {
+        updateAgentStatus("review_director", "alert", "⚠️ 5B 二審驗算分歧！需人工覆核");
+      });
+
+      scheduleStep(2200, () => {
+        updateAgentStatus("postman", "alert", "⚠️ 已發送 Discord 人工覆核緊急警報！", {
+          fromAgent: "review_director",
+          deliveryText: "🚨 緊急送交人工覆核警報單！"
+        });
+      });
+    }
+
+    // 2F New Question Simulation (+1 book on random shelf & librarian walks to file it!)
+    function runSimAddQuestion() {
+      clearSimulationTimers();
+      if (state.currentFloor !== "2F") setFloor("2F");
+
+      const vol = VOLUMES[Math.floor(Math.random() * VOLUMES.length)];
+      const unit = vol.units[Math.floor(Math.random() * vol.units.length)];
+      const diffs = ["易", "中", "難"];
+      const diff = diffs[Math.floor(Math.random() * diffs.length)];
+      const hasSvg = Math.random() < 0.45 ? "<svg viewBox='0 0 100 100'></svg>" : "";
+      const newId = `Q-${vol.key}-${String(state.libraryRows.length + 1).padStart(3, "0")}`;
+
+      const newRow = {
+        題目ID: newId,
+        來源: "n8n 自動命題",
+        課綱單元: `${vol.key} ${unit}`,
+        難易度: diff,
+        驗算狀態: "通過",
+        查重狀態: "通過",
+        最高相似度: (0.2 + Math.random() * 0.25).toFixed(2),
+        建立時間: `${getTodayDateStr()} ${formatTime(new Date()).slice(0, 5)}`,
+        圖片SVG: hasSvg
+      };
+
+      updateLibraryStats([...state.libraryRows, newRow]);
+      if (state.config.mode === "mock") {
+        incrementApiUsage({ gemini_3_1_flash_lite: 1, gemini_embedding_2: 1 });
+        document.getElementById("librarySyncHint").textContent = `題庫狀態：模擬資料（${state.libraryRows.length} 題）`;
+      }
+
+      dispatchLibrarianToShelf(vol.key, `📚 新題歸檔至「${vol.key}」書架！`, false);
+      appendLog(
+        agentMap.get("librarian"),
+        "working",
+        `新題 ${newId}（${vol.key} ${unit}・${diff}${hasSvg ? "・含SVG圖" : ""}）已入庫上架`
+      );
+    }
+
+    // 2F Bookshelf Alert Simulation (triggers yellow/red warning lamp on a shelf!)
+    function runSimShelfAlert() {
+      clearSimulationTimers();
+      if (state.currentFloor !== "2F") setFloor("2F");
+
+      const vol = VOLUMES[Math.floor(Math.random() * VOLUMES.length)];
+      const unit = vol.units[Math.floor(Math.random() * vol.units.length)];
+      const isRed = Math.random() < 0.55;
+      const newId = `ERR-${vol.key}-${String(state.libraryRows.length + 1).padStart(3, "0")}`;
+
+      const flaggedRow = {
+        題目ID: newId,
+        來源: "n8n 二審攔截",
+        課綱單元: `${vol.key} ${unit}`,
+        難易度: "難",
+        驗算狀態: isRed ? "需人工覆核" : "通過",
+        查重狀態: isRed ? "通過" : "疑似重複",
+        最高相似度: isRed ? "0.43" : "0.91",
+        建立時間: `${getTodayDateStr()} ${formatTime(new Date()).slice(0, 5)}`,
+        圖片SVG: ""
+      };
+
+      updateLibraryStats([...state.libraryRows, flaggedRow]);
+      const msg = isRed
+        ? `⚠️「${vol.key}」有題目需人工覆核！`
+        : `⚠️「${vol.key}」偵測疑似重複題（0.91）`;
+
+      dispatchLibrarianToShelf(vol.key, msg, true);
+      appendLog(agentMap.get("librarian"), "alert", `${msg}（${newId}・${unit}），請點擊書架查看明細`);
+    }
+
+    // Lively Free-Roaming Director: idle Myth members wander across corridor, chalkboard, coffee bar, meeting room & sofa!
+    setInterval(() => {
+      if (state.simModeActive || state.currentFloor !== "1F") return;
+      const freeIdle = [...agentMap.values()].filter(
+        (a) =>
+          a.status === "idle" &&
+          a.floor === "1F" &&
+          !a.holdingFolder &&
+          !a.chatPartnerId &&
+          a.path.length === 0 &&
+          a.activity !== "chatting"
+      );
+      if (freeIdle.length === 0) return;
+
+      const actor = freeIdle[Math.floor(Math.random() * freeIdle.length)];
+      const roll = Math.random();
+
+      if (roll < 0.52) {
+        // Pick a random free roam waypoint (corridor, chalkboard, coffee bar, etc.)
+        const spot = ROAM_SPOTS[Math.floor(Math.random() * ROAM_SPOTS.length)];
+        const jitterX = spot.jitter ? Math.round((Math.random() - 0.5) * 18) : 0;
+        const tx = Math.max(28, Math.min(452, spot.x + jitterX));
+        const ty = spot.y;
+        actor.assignedSpot = null;
+        sendAgentTo(actor, tx, ty, {
+          activity: "roaming",
+          speed: 0.9 + Math.random() * 0.25,
+          onArrive: () => {
+            actor.activity = spot.activity || "roaming";
+            actor.facing = spot.facing || "down";
+            actor.seatedNow = Boolean(spot.seated);
+            if (Math.random() < 0.35 && !actor.chatPartnerId) {
+              const lines = MYTH_CHATS[actor.id] || IDLE_CHATS;
+              actor.chatBubble = spot.customLine ? spot.customLine(actor) : lines[Math.floor(Math.random() * lines.length)];
+              actor.chatTimer = 115;
+            }
+            syncDOM();
+          }
+        });
+      } else if (roll < 0.72) {
+        // Stroll to a free seat around the Round Meeting Table
+        const taken = new Set([...agentMap.values()].filter((a) => a.assignedSpot?.type === "meeting").map((a) => a.assignedSpot.idx));
+        const idx = MEETING_SEATS.findIndex((_, i) => !taken.has(i));
+        if (idx !== -1) {
+          const seat = MEETING_SEATS[idx];
+          actor.assignedSpot = { type: "meeting", idx };
+          sendAgentTo(actor, seat.x, seat.y, {
+            activity: "roaming", speed: 1.05,
+            onArrive: () => {
+              actor.activity = "meeting"; actor.facing = seat.facing;
+              syncDOM();
+            }
+          });
+        }
+      } else if (roll < 0.9) {
+        // Stroll to Sofa Lounge / Coffee Bar
+        const taken = new Set([...agentMap.values()].filter((a) => a.assignedSpot?.type === "lounge").map((a) => a.assignedSpot.idx));
+        const idx = LOUNGE_SPOTS.findIndex((_, i) => !taken.has(i));
+        if (idx !== -1) {
+          const spot = LOUNGE_SPOTS[idx];
+          actor.assignedSpot = { type: "lounge", idx };
+          sendAgentTo(actor, spot.x, spot.y, {
+            activity: "roaming", speed: 1.0,
+            onArrive: () => {
+              actor.activity = "lounge"; actor.facing = spot.facing; actor.seatedNow = spot.seated;
+              syncDOM();
+            }
+          });
+        }
+      } else if (actor.activity !== "home") {
+        // Occasionally stroll back to their own desk
+        sendAgentHome(actor, () => syncDOM(), 1.05);
+      }
+      syncDOM();
+    }, 2500);
+
+    /* =========================================================================
+       9. DOM OVERLAYS, BOOKSHELF DETAIL MODAL & LOG RENDERING
+       ========================================================================= */
+    const overlayLayer = document.getElementById("overlayLayer");
+    const rosterStrip = document.getElementById("rosterStrip");
+    const logList = document.getElementById("logList");
+    const logCount = document.getElementById("logCount");
+    const pipelinePill = document.getElementById("pipelinePill");
+    const pipelinePillText = document.getElementById("pipelinePillText");
+    const inspectorBar = document.getElementById("inspectorBar");
+    const inspectorSwatch = document.getElementById("inspectorSwatch");
+    const inspectorName = document.getElementById("inspectorName");
+    const inspectorSub = document.getElementById("inspectorSub");
+    const inspectorMsg = document.getElementById("inspectorMsg");
+
+    const domRefs = new Map();
+    const shelfLabelRefs = new Map();
+    let libStatsDeskEl = null;
+
+    function formatTime(dateObj) {
+      return [
+        String(dateObj.getHours()).padStart(2, "0"),
+        String(dateObj.getMinutes()).padStart(2, "0"),
+        String(dateObj.getSeconds()).padStart(2, "0")
+      ].join(":");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function appendLog(agent, status, message) {
+      state.logs.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        time: formatTime(new Date()),
+        agentId: agent.id,
+        agentName: agent.name,
+        color: agent.color,
+        status,
+        message
+      });
+      if (state.logs.length > 50) state.logs.length = 50;
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const filtered = state.logFilter === "alert" ? state.logs.filter((i) => i.status === "alert") : state.logs;
+      logCount.textContent = `${filtered.length} 筆`;
+      if (filtered.length === 0) {
+        logList.innerHTML = `<li class="log-empty">目前沒有符合條件的狀態紀錄</li>`;
+        return;
+      }
+      logList.innerHTML = filtered
+        .map((item) => {
+          const badgeClass = item.status === "working" ? "badge-working" : item.status === "alert" ? "badge-alert" : "badge-idle";
+          return `
+            <li class="log-item ${item.status === "alert" ? "log-alert" : ""}">
+              <span class="log-time">${item.time}</span>
+              <span class="log-role"><span class="role-swatch" style="background:${item.color}"></span>${escapeHtml(item.agentName)}</span>
+              <span class="log-badge ${badgeClass}">${STATUS_LABELS[item.status]}</span>
+              <span class="log-msg">${escapeHtml(item.message)}</span>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    function openBookshelfDetailModal(volKey) {
+      const vol = VOLUME_MAP.get(volKey);
+      const bucket = state.librarySummary.byVolume[volKey];
+      if (!vol || !bucket) return;
+
+      document.getElementById("shelfModalTitle").textContent = `📚 ${vol.label} 館藏明細（翰林版・共 ${vol.unitCount} 個單元）`;
+
+      const flaggedHtml =
+        bucket.flaggedRows.length > 0
+          ? `
+            <div class="dist-card" style="background:#fff5f5; border-color:#fca5a5;">
+              <h3 style="color:#991b1b;">🚨 需前往 Google Sheets 處理項目（${bucket.flaggedRows.length} 筆）</h3>
+              <table class="unit-table">
+                <thead><tr><th>題目ID</th><th>課綱單元</th><th>狀態</th><th>相似度</th></tr></thead>
+                <tbody>
+                  ${bucket.flaggedRows
+                    .map((r) => `
+                      <tr>
+                        <td><code>${escapeHtml(r["題目ID"] || "-")}</code></td>
+                        <td>${escapeHtml(r["課綱單元"] || "-")}</td>
+                        <td style="color:#b91c1c;font-weight:700;">${escapeHtml(r["驗算狀態"] || "")} / ${escapeHtml(r["查重狀態"] || "")}</td>
+                        <td>${escapeHtml(r["最高相似度"] || "-")}</td>
+                      </tr>
+                    `)
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          `
+          : "";
+
+      const unitRowsHtml = vol.units
+        .map((u) => {
+          const cnt = bucket.unitCounts[u] || 0;
+          return `
+            <tr>
+              <td>${escapeHtml(u)}</td>
+              <td style="font-family:ui-monospace,monospace;font-weight:800;color:${cnt > 0 ? "#15803d" : "#9ca3af"};">
+                ${cnt} 題
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      document.getElementById("shelfModalBody").innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="stat-summary-grid">
+            <div class="summary-box"><div class="num">${bucket.total}</div><div class="lbl">本冊總題數</div></div>
+            <div class="summary-box"><div class="num">${bucket.svgCount}</div><div class="lbl">含 SVG 幾何圖</div></div>
+            <div class="summary-box ${bucket.review.alert > 0 ? "box-alert" : ""}"><div class="num">${bucket.review.alert}</div><div class="lbl">需人工覆核</div></div>
+            <div class="summary-box ${bucket.dedup.warn > 0 ? "box-warn" : ""}"><div class="num">${bucket.dedup.warn}</div><div class="lbl">疑似重複題</div></div>
+          </div>
+
+          <div class="dist-row">
+            <div class="dist-card">
+              <h3>難易度分布</h3>
+              <div class="pill-row">
+                <span class="mini-pill p-green">易：${bucket.diff["易"]}</span>
+                <span class="mini-pill p-amber">中：${bucket.diff["中"]}</span>
+                <span class="mini-pill p-red">難：${bucket.diff["難"]}</span>
+              </div>
+            </div>
+            <div class="dist-card">
+              <h3>驗算 &amp; 查重狀態</h3>
+              <div class="pill-row">
+                <span class="mini-pill p-green">驗算通過：${bucket.review.pass}</span>
+                <span class="mini-pill ${bucket.review.alert > 0 ? "p-red" : ""}">需覆核：${bucket.review.alert}</span>
+                <span class="mini-pill p-green">查重通過：${bucket.dedup.pass}</span>
+                <span class="mini-pill ${bucket.dedup.warn > 0 ? "p-amber" : ""}">疑似重複：${bucket.dedup.warn}</span>
+              </div>
+            </div>
+          </div>
+
+          ${flaggedHtml}
+
+          <div class="dist-card">
+            <h3>各單元題數統計（翰林版 ${vol.label}）</h3>
+            <table class="unit-table">
+              <thead><tr><th>課綱單元名稱</th><th>收錄題數</th></tr></thead>
+              <tbody>${unitRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("shelfModal").classList.add("open");
+    }
+
+    function syncLibraryOverlays() {
+      if (state.currentFloor !== "2F") return;
+      const sum = state.librarySummary;
+
+      if (libStatsDeskEl) {
+        libStatsDeskEl.innerHTML = `
+          <div class="lib-stat-cell"><span class="lib-stat-val">${sum.total}</span><span class="lib-stat-lbl">館藏總題數</span></div>
+          <div class="lib-stat-cell"><span class="lib-stat-val val-green">${sum.passRate}%</span><span class="lib-stat-lbl">整體通過率</span></div>
+          <div class="lib-stat-cell"><span class="lib-stat-val val-sky">${sum.svgCount}</span><span class="lib-stat-lbl">含 SVG 幾何圖</span></div>
+          <div class="lib-stat-cell"><span class="lib-stat-val val-amber">+${sum.todayCount}</span><span class="lib-stat-lbl">今日新增題數</span></div>
+        `;
+      }
+
+      VOLUMES.forEach((vol) => {
+        const lbl = shelfLabelRefs.get(vol.key);
+        const bucket = sum.byVolume[vol.key];
+        if (!lbl || !bucket) return;
+        lbl.className = "shelf-label";
+        let icon = "📗";
+        if (bucket.lamp === "red") { lbl.classList.add("has-red"); icon = "🔴"; }
+        else if (bucket.lamp === "yellow") { lbl.classList.add("has-yellow"); icon = "🟡"; }
+        else if (bucket.total >= 8) { icon = "✨"; }
+        lbl.innerHTML = `<span>${icon} ${vol.label}</span><span class="count-tag">${bucket.total}題</span>`;
+      });
+    }
+
+    function buildRosterStrip() {
+      rosterStrip.innerHTML = "";
+      AGENT_DEFS.forEach((def) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "roster-chip";
+        chip.innerHTML = `
+          <span class="roster-avatar"></span>
+          <span class="roster-meta">
+            <span class="roster-name">${def.name}</span>
+            <span class="roster-state-text">待機中</span>
+          </span>
+        `;
+        chip.addEventListener("click", () => selectAgent(def.id));
+        rosterStrip.appendChild(chip);
+        const ref = domRefs.get(def.id) || {};
+        ref.chip = chip;
+        domRefs.set(def.id, ref);
+      });
+    }
+
+    function buildFloorOverlays() {
+      overlayLayer.innerHTML = "";
+      shelfLabelRefs.clear();
+      libStatsDeskEl = null;
+
+      if (state.currentFloor === "1F") {
+        const addZone = (text, x, y) => {
+          const el = document.createElement("div");
+          el.className = "zone-label";
+          el.style.left = `${(x / LOGICAL_W) * 100}%`;
+          el.style.top = `${(y / LOGICAL_H) * 100}%`;
+          el.textContent = text;
+          overlayLayer.appendChild(el);
+        };
+        addZone("圓桌會議區", 180, 114);
+        addZone("休息沙發與咖啡區", 381, 240);
+
+        const stairBtn = document.createElement("button");
+        stairBtn.type = "button";
+        stairBtn.className = "map-hotspot";
+        stairBtn.style.left = `${(381 / LOGICAL_W) * 100}%`;
+        stairBtn.style.top = `${(104 / LOGICAL_H) * 100}%`;
+        stairBtn.textContent = "🪜 往 2F 圖書館";
+        stairBtn.addEventListener("click", () => setFloor("2F"));
+        overlayLayer.appendChild(stairBtn);
+
+        AGENT_DEFS.forEach((def) => {
+          const tag = document.createElement("div");
+          tag.className = "station-tag";
+          tag.style.left = `${(def.tagX / LOGICAL_W) * 100}%`;
+          tag.style.top = `${(def.tagY / LOGICAL_H) * 100}%`;
+          tag.innerHTML = `
+            <div class="station-pill"><span class="status-led"></span><span>${def.name}</span></div>
+            <div class="station-sub">${def.subtitle}</div>
+          `;
+          tag.addEventListener("click", () => selectAgent(def.id));
+          overlayLayer.appendChild(tag);
+          const ref = domRefs.get(def.id) || {};
+          ref.tag = tag;
+          domRefs.set(def.id, ref);
+        });
+      } else if (state.currentFloor === "2F") {
+        // 2F Dual Staircase Navigation Buttons
+        const btnDown = document.createElement("button");
+        btnDown.type = "button";
+        btnDown.className = "map-hotspot";
+        btnDown.style.left = `${(356 / LOGICAL_W) * 100}%`;
+        btnDown.style.top = `${(104 / LOGICAL_H) * 100}%`;
+        btnDown.textContent = "⬇ 1F";
+        btnDown.addEventListener("click", () => setFloor("1F"));
+        overlayLayer.appendChild(btnDown);
+
+        const btnUp = document.createElement("button");
+        btnUp.type = "button";
+        btnUp.className = "map-hotspot";
+        btnUp.style.left = `${(410 / LOGICAL_W) * 100}%`;
+        btnUp.style.top = `${(104 / LOGICAL_H) * 100}%`;
+        btnUp.textContent = "⬆ 3F";
+        btnUp.addEventListener("click", () => setFloor("3F"));
+        overlayLayer.appendChild(btnUp);
+
+        // Central Library Stats Desk Overlay
+        libStatsDeskEl = document.createElement("div");
+        libStatsDeskEl.className = "lib-stats-desk";
+        overlayLayer.appendChild(libStatsDeskEl);
+
+        // 6 Interactive Bookshelf Hitboxes & Crisp Labels
+        VOLUMES.forEach((vol) => {
+          const hit = document.createElement("button");
+          hit.type = "button";
+          hit.className = "shelf-hitbox";
+          hit.style.left = `${(vol.x / LOGICAL_W) * 100}%`;
+          hit.style.top = `${(vol.y / LOGICAL_H) * 100}%`;
+          hit.style.width = `${(vol.w / LOGICAL_W) * 100}%`;
+          hit.style.height = `${(vol.h / LOGICAL_H) * 100}%`;
+          hit.setAttribute("aria-label", `查看 ${vol.label} 書架館藏明細`);
+          hit.addEventListener("click", () => openBookshelfDetailModal(vol.key));
+          overlayLayer.appendChild(hit);
+
+          const lbl = document.createElement("button");
+          lbl.type = "button";
+          lbl.className = "shelf-label";
+          lbl.style.left = `${((vol.x + vol.w / 2) / LOGICAL_W) * 100}%`;
+          lbl.style.top = `${((vol.y + vol.h + 2) / LOGICAL_H) * 100}%`;
+          lbl.addEventListener("click", () => openBookshelfDetailModal(vol.key));
+          overlayLayer.appendChild(lbl);
+          shelfLabelRefs.set(vol.key, lbl);
+        });
+
+        AGENT_DEFS.forEach((def) => {
+          const ref = domRefs.get(def.id) || {};
+          ref.tag = null;
+          domRefs.set(def.id, ref);
+        });
+        syncLibraryOverlays();
+      } else {
+        // 3F Reserved Expansion Loft
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "map-hotspot";
+        downBtn.style.left = `${(381 / LOGICAL_W) * 100}%`;
+        downBtn.style.top = `${(104 / LOGICAL_H) * 100}%`;
+        downBtn.textContent = "🪜 返回 2F 圖書館";
+        downBtn.addEventListener("click", () => setFloor("2F"));
+        overlayLayer.appendChild(downBtn);
+
+        const banner = document.createElement("div");
+        banner.className = "zone-label";
+        banner.style.left = "36%";
+        banner.style.top = "14.5%";
+        banner.style.background = "rgba(254, 243, 199, 0.94)";
+        banner.style.borderColor = "#b45309";
+        banner.textContent = "🏗️ 3F 擴建準備中（未來可新增科展分析員／教甄錯題管家）";
+        overlayLayer.appendChild(banner);
+
+        FLOOR3_SLOTS.forEach((slot) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "map-hotspot";
+          btn.style.left = `${((slot.x + slot.w / 2) / LOGICAL_W) * 100}%`;
+          btn.style.top = `${((slot.y + slot.h / 2) / LOGICAL_H) * 100}%`;
+          btn.style.background = "rgba(251, 245, 232, 0.93)";
+          btn.style.color = "#5b402c";
+          btn.style.borderColor = "#9c6a47";
+          btn.innerHTML = `${slot.title}<br><span style="font-weight:600;font-size:10px;color:#7a5136;">${slot.desc}</span>`;
+          btn.addEventListener("click", () => {
+            appendLog({ id: "system", name: "3F 擴建藍圖", color: "#9c6a47" }, "idle", `已點擊「${slot.title}」— 未來可新增 floor: '3F' 角色進駐！`);
+          });
+          overlayLayer.appendChild(btn);
+        });
+
+        AGENT_DEFS.forEach((def) => {
+          const ref = domRefs.get(def.id) || {};
+          ref.tag = null;
+          domRefs.set(def.id, ref);
+        });
+      }
+
+      // Dynamic Agent Hotspots & Live-Tracking Speech Bubbles
+      AGENT_DEFS.forEach((def) => {
+        const hotspot = document.createElement("button");
+        hotspot.type = "button";
+        hotspot.className = "agent-hotspot";
+        hotspot.setAttribute("aria-label", `選擇角色：${def.name}`);
+        hotspot.addEventListener("click", () => selectAgent(def.id));
+        overlayLayer.appendChild(hotspot);
+
+        const bubble = document.createElement("div");
+        bubble.className = "speech-bubble";
+        overlayLayer.appendChild(bubble);
+
+        const ref = domRefs.get(def.id) || {};
+        ref.hotspot = hotspot;
+        ref.bubble = bubble;
+        domRefs.set(def.id, ref);
+      });
+    }
+
+    function selectAgent(agentId) {
+      state.selectedAgentId = state.selectedAgentId === agentId ? null : agentId;
+      syncDOM();
+    }
+
+    function syncDOM() {
+      let workingCount = 0;
+      let alertCount = 0;
+      let deliveringCount = 0;
+
+      agentMap.forEach((agent) => {
+        const ref = domRefs.get(agent.id);
+        if (!ref) return;
+
+        if (agent.status === "working") workingCount++;
+        if (agent.status === "alert") alertCount++;
+        if (agent.holdingFolder || agent.activity === "handoff") deliveringCount++;
+
+        const isSelected = state.selectedAgentId === agent.id;
+        if (ref.hotspot) {
+          ref.hotspot.classList.toggle("selected", isSelected);
+          ref.hotspot.style.display = agent.floor === state.currentFloor ? "block" : "none";
+        }
+        if (ref.tag) {
+          ref.tag.classList.toggle("is-working", agent.status === "working");
+          ref.tag.classList.toggle("is-alert", agent.status === "alert");
+        }
+        if (ref.chip) {
+          ref.chip.className = `roster-chip status-${agent.status}${isSelected ? " active" : ""}`;
+          const stateText = ref.chip.querySelector(".roster-state-text");
+          const flTag = agent.floor !== "1F" ? `[${agent.floor}] ` : "";
+          if (agent.holdingFolder) stateText.textContent = `${flTag}📂 親手送資料中…`;
+          else if (agent.status === "idle") {
+            const loc =
+              agent.activity === "chatting" ? "💬 隨機交談中" :
+              agent.activity === "roaming" ? "🚶 散步亂晃中" :
+              agent.activity === "meeting" ? "💬 圓桌討論中" :
+              agent.activity === "lounge" ? "☕ 沙發喝咖啡" : "☕ 待機中";
+            stateText.textContent = `${flTag}${loc}`;
+          } else if (agent.status === "working") stateText.textContent = `${flTag}🟢 ${agent.message}`;
+          else stateText.textContent = `${flTag}${agent.message.startsWith("⚠️") ? agent.message : `⚠️ ${agent.message}`}`;
+        }
+      });
+
+      pipelinePill.className = "pipeline-pill";
+      if (alertCount > 0) {
+        pipelinePill.classList.add("state-alert");
+        pipelinePillText.textContent = `⚠️ ${alertCount} 項異常・需覆核`;
+      } else if (workingCount > 0) {
+        pipelinePill.classList.add("state-working");
+        pipelinePillText.textContent = `自動命題執行中（${workingCount} 位）`;
+      } else if (deliveringCount > 0) {
+        pipelinePill.classList.add("state-working");
+        pipelinePillText.textContent = "自動命題・親手交棒中";
+      } else {
+        pipelinePillText.textContent = "全體待機互動中";
+      }
+
+      if (state.selectedAgentId) {
+        const sel = agentMap.get(state.selectedAgentId);
+        inspectorBar.classList.add("open");
+        inspectorSwatch.style.background = sel.color;
+        inspectorName.textContent = sel.name;
+        inspectorSub.textContent = `(${sel.id}・${sel.floor}・${sel.subtitle})`;
+        const nextFloor = sel.floor === "1F" ? "2F" : sel.floor === "2F" ? "3F" : "1F";
+        document.getElementById("inspectorNextFloorBtn").textContent = `🪜 走樓梯到 ${nextFloor}`;
+      } else {
+        inspectorBar.classList.remove("open");
+      }
+    }
+
+    function updateDynamicOverlays() {
+      agentMap.forEach((agent) => {
+        const ref = domRefs.get(agent.id);
+        if (!ref || !ref.bubble || !ref.hotspot) return;
+
+        const visible = agent.floor === state.currentFloor;
+        ref.hotspot.style.display = visible ? "block" : "none";
+        if (!visible) {
+          ref.bubble.className = "speech-bubble";
+          return;
+        }
+
+        const clampedX = Math.max(76, Math.min(LOGICAL_W - 76, agent.curX));
+        const bubbleY = Math.max(24, agent.curY - 19);
+
+        ref.hotspot.style.left = `${(agent.curX / LOGICAL_W) * 100}%`;
+        ref.hotspot.style.top = `${(agent.curY / LOGICAL_H) * 100}%`;
+        ref.bubble.style.left = `${(clampedX / LOGICAL_W) * 100}%`;
+        ref.bubble.style.top = `${(bubbleY / LOGICAL_H) * 100}%`;
+
+        const isSelected = state.selectedAgentId === agent.id;
+        ref.bubble.className = "speech-bubble";
+
+        if (agent.holdingFolder || agent.activity === "handoff") {
+          ref.bubble.classList.add("visible", "type-delivery");
+          ref.bubble.textContent = agent.chatBubble || "📂 親手送交資料中…";
+        } else if (agent.status === "alert") {
+          ref.bubble.classList.add("visible", "type-alert");
+          ref.bubble.textContent = agent.message.startsWith("⚠️") ? agent.message : `⚠️ ${agent.message}`;
+        } else if (agent.status === "working") {
+          ref.bubble.classList.add("visible", "type-working");
+          ref.bubble.textContent = agent.message;
+        } else if (agent.chatTimer > 0 && agent.chatBubble) {
+          ref.bubble.classList.add("visible", "type-chat");
+          ref.bubble.textContent = agent.chatBubble;
+        } else if (isSelected) {
+          ref.bubble.classList.add("visible", "type-idle");
+          ref.bubble.textContent = `☕ ${agent.message}`;
+        }
+      });
+    }
+
+    /* =========================================================================
+       10. PIXEL ART CANVAS ENGINE (1F STUDIO + 2F DYNAMIC LIBRARY + 3F LOFT)
+       ========================================================================= */
+    const canvas = document.getElementById("officeCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    for (let i = 0; i < 16; i++) {
+      state.particles.push({
+        x: 24 + Math.random() * 430, y: 34 + Math.random() * 170,
+        speedY: -0.05 - Math.random() * 0.05, phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function drawWoodenFloorAndWall(floorTint = "#ddb581", plankTint = "#cfa36c") {
+      px(0, 40, LOGICAL_W, LOGICAL_H - 40, floorTint);
+      for (let y = 40; y < LOGICAL_H; y += 10) {
+        px(0, y, LOGICAL_W, 1, plankTint);
+        const offset = (y / 10) % 2 === 0 ? 0 : 18;
+        for (let x = offset; x < LOGICAL_W; x += 36) {
+          px(x, y, 1, 10, plankTint);
+          px(x + 4, y + 4, 9, 1, "rgba(255,255,255,0.14)");
+        }
+      }
+      px(0, 0, LOGICAL_W, 38, "#f4e8d1");
+      px(0, 0, LOGICAL_W, 4, "#8a5a3b");
+      px(0, 31, LOGICAL_W, 10, "#a9764f");
+      px(0, 31, LOGICAL_W, 2, "#7c5032");
+      px(0, 40, LOGICAL_W, 2, "#633d24");
+      for (let x = 12; x < LOGICAL_W; x += 24) px(x, 33, 1, 7, "#91623f");
+    }
+
+    function drawWindow(x, y, w, h, tick) {
+      px(x, y, w, h, "#7b4e2e");
+      px(x + 2, y + 2, w - 4, h - 4, "#93c5fd");
+      px(x + 2, y + 2, w - 4, 8, "#bae6fd");
+      const cloudX = x + 4 + Math.floor((tick * 0.07) % Math.max(8, w - 16));
+      px(cloudX, y + 5, 9, 3, "#ffffff");
+      px(cloudX + 2, y + 4, 5, 1, "#ffffff");
+      px(x + 2, y + h - 7, w - 4, 5, "#86efac");
+      px(x + 6, y + h - 9, 8, 3, "#4ade80");
+      px(x + w - 15, y + h - 10, 9, 4, "#4ade80");
+      px(x + Math.floor(w / 2), y + 2, 2, h - 4, "#7b4e2e");
+      px(x + 2, y + Math.floor(h / 2), w - 4, 2, "#7b4e2e");
+      px(x - 2, y + h - 1, w + 4, 3, "#a8754b");
+    }
+
+    function drawWallClock(cx, cy) {
+      px(cx - 7, cy - 7, 14, 14, "#6b472f");
+      px(cx - 6, cy - 6, 12, 12, "#fffbf2");
+      px(cx, cy - 5, 1, 2, "#9ca3af"); px(cx, cy + 4, 1, 2, "#9ca3af");
+      px(cx - 5, cy, 2, 1, "#9ca3af"); px(cx + 4, cy, 2, 1, "#9ca3af");
+      const now = new Date();
+      const minA = (now.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
+      const hrA = (((now.getHours() % 12) + now.getMinutes() / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+      px(cx, cy, 1, 1, "#2f2118");
+      px(cx + Math.round(Math.cos(hrA) * 2), cy + Math.round(Math.sin(hrA) * 2), 1, 1, "#2f2118");
+      px(cx + Math.round(Math.cos(hrA) * 3), cy + Math.round(Math.sin(hrA) * 3), 1, 1, "#2f2118");
+      px(cx + Math.round(Math.cos(minA) * 2), cy + Math.round(Math.sin(minA) * 2), 1, 1, "#dc2626");
+      px(cx + Math.round(Math.cos(minA) * 4), cy + Math.round(Math.sin(minA) * 4), 1, 1, "#dc2626");
+    }
+
+    function drawPlant(x, y, kind) {
+      px(x + 1, y + 13, 12, 3, "rgba(58,39,28,0.2)");
+      px(x + 3, y + 8, 8, 7, "#b45309");
+      px(x + 2, y + 7, 10, 2, "#d97706");
+      px(x + 4, y + 9, 2, 4, "#f59e0b");
+      if (kind === "monstera") {
+        px(x + 4, y + 2, 6, 6, "#15803d"); px(x + 1, y + 3, 4, 4, "#22c55e");
+        px(x + 9, y + 3, 4, 4, "#22c55e"); px(x + 5, y, 4, 4, "#4ade80");
+      } else {
+        px(x + 4, y + 4, 6, 4, "#16a34a"); px(x + 5, y + 2, 4, 3, "#4ade80");
+      }
+    }
+
+    function drawPixelStaircase(dirMode) {
+      const x = 358, y = 10;
+      px(x - 2, y, 48, 76, "#5c381f");
+      px(x, y + 2, 44, 72, "#7c5032");
+      for (let i = 0; i < 8; i++) {
+        const sy = y + 4 + i * 9;
+        px(x + 3, sy, 38, 7, i % 2 === 0 ? "#d8ad7a" : "#c79a66");
+        px(x + 3, sy + 7, 38, 2, "#6d452a");
+      }
+      px(x, y + 2, 3, 74, "#482e1e"); px(x + 41, y + 2, 3, 74, "#482e1e");
+      px(x + 1, y + 2, 1, 72, "#c89b6e"); px(x + 42, y + 2, 1, 72, "#c89b6e");
+      const ay = y + 44;
+      if (dirMode === "up") {
+        px(x + 21, ay, 2, 10, "#fff8eb"); px(x + 19, ay + 2, 6, 2, "#fff8eb"); px(x + 20, ay + 1, 4, 1, "#fff8eb");
+      } else if (dirMode === "down") {
+        px(x + 21, ay, 2, 10, "#fff8eb"); px(x + 19, ay + 7, 6, 2, "#fff8eb"); px(x + 20, ay + 9, 4, 1, "#fff8eb");
+      } else {
+        // Both up & down on 2F
+        px(x + 14, ay, 2, 10, "#fff8eb"); px(x + 12, ay + 7, 6, 2, "#fff8eb");
+        px(x + 28, ay, 2, 10, "#fde68a"); px(x + 26, ay + 2, 6, 2, "#fde68a");
+      }
+      px(x + 4, y + 78, 36, 10, "#8f5c38");
+      px(x + 6, y + 80, 32, 6, "#e6d2ae");
+    }
+
+    function drawStationLamp(x, y, status, tick) {
+      px(x, y + 3, 4, 3, "#3f3f46");
+      let bulb = "#9ca3af", glow = null;
+      if (status === "working" || status === "ok") {
+        bulb = Math.floor(tick / 12) % 2 === 0 ? "#4ade80" : "#22c55e";
+        glow = "rgba(34, 197, 94, 0.34)";
+      } else if (status === "yellow") {
+        const flash = Math.floor(tick / 9) % 2 === 0;
+        bulb = flash ? "#facc15" : "#a16207";
+        glow = flash ? "rgba(250, 204, 21, 0.42)" : null;
+      } else if (status === "alert" || status === "red") {
+        const flash = Math.floor(tick / 7) % 2 === 0;
+        bulb = flash ? "#ef4444" : "#991b1b";
+        glow = flash ? "rgba(239, 68, 68, 0.48)" : null;
+      }
+      if (glow) px(x - 2, y - 2, 8, 7, glow);
+      px(x + 1, y, 2, 3, bulb);
+    }
+
+    /* ----- 1F STUDIO ----- */
+    function drawFloor1Room(tick) {
+      drawWoodenFloorAndWall();
+
+      px(14, 126, 452, 24, "#c89666"); px(16, 128, 448, 20, "#efe1c6"); px(18, 130, 444, 16, "#e6d2ae");
+      for (let x = 20; x < 460; x += 8) { px(x, 128, 4, 1, "#c89666"); px(x, 147, 4, 1, "#c89666"); }
+
+      // Zone Rugs
+      px(14, 48, 96, 66, "#6ea8c9"); px(17, 51, 90, 60, "#9bc9e0"); px(19, 53, 86, 56, "#b4d9ec");
+      px(124, 48, 112, 68, "#c79e5e"); px(127, 51, 106, 62, "#e8cb92"); px(129, 53, 102, 58, "#f2ddb0");
+      px(248, 48, 94, 66, "#68a68e"); px(251, 51, 88, 60, "#95c9b4"); px(253, 53, 84, 56, "#aed8c7");
+      px(412, 64, 60, 56, "#7b80c4"); px(415, 67, 54, 50, "#a7ace0"); px(417, 69, 50, 46, "#bfc3eb");
+      px(16, 164, 120, 74, "#7ea37a"); px(19, 167, 114, 68, "#a2c29d"); px(21, 169, 110, 64, "#b6d1b1");
+      px(158, 164, 116, 74, "#b87a62"); px(161, 167, 110, 68, "#d49b82"); px(163, 169, 106, 64, "#e2b29c");
+      px(296, 164, 170, 76, "#a68a68"); px(299, 167, 164, 70, "#d9c5a7"); px(301, 169, 160, 66, "#e8d8be");
+
+      drawWindow(20, 6, 46, 22, tick);
+      drawWindow(294, 6, 44, 22, tick);
+
+      ctx.fillStyle = "rgba(255, 248, 214, 0.18)";
+      ctx.beginPath(); ctx.moveTo(20, 40); ctx.lineTo(66, 40); ctx.lineTo(80, 78); ctx.lineTo(34, 78); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(294, 40); ctx.lineTo(338, 40); ctx.lineTo(350, 76); ctx.lineTo(306, 76); ctx.closePath(); ctx.fill();
+
+      // Math Chalkboard
+      px(76, 6, 56, 23, "#7b4e2e"); px(78, 8, 52, 19, "#285943");
+      px(82, 11, 2, 1, "#fff8eb"); px(83, 12, 1, 6, "#fff8eb"); px(82, 18, 2, 1, "#fff8eb");
+      px(88, 13, 6, 1, "#fef08a"); px(88, 16, 8, 1, "#fff8eb");
+      px(108, 11, 1, 11, "#fda4af"); px(108, 21, 12, 1, "#fda4af");
+      for (let i = 0; i < 10; i++) px(109 + i, 11 + i, 1, 1, "#fda4af");
+
+      // Meeting Whiteboard
+      px(144, 6, 72, 24, "#94a3b8"); px(146, 8, 68, 20, "#ffffff");
+      px(150, 11, 8, 6, "#fde047"); px(161, 13, 4, 1, "#64748b"); px(167, 11, 10, 6, "#86efac");
+      px(180, 13, 4, 1, "#64748b"); px(186, 11, 10, 6, "#93c5fd"); px(201, 11, 8, 7, "#fed7aa");
+      px(152, 20, 18, 2, "#cbd5e1"); px(174, 20, 14, 2, "#fda4af"); px(148, 28, 64, 2, "#64748b");
+
+      drawWallClock(234, 18);
+      drawPixelStaircase("up");
+
+      // Entrance Door
+      px(424, 5, 38, 36, "#6e472b"); px(427, 8, 32, 33, "#a67146");
+      px(431, 12, 24, 13, "#bfdbfe"); px(431, 18, 24, 1, "#7c5032"); px(443, 12, 1, 13, "#7c5032");
+      px(453, 27, 3, 2, "#fbbf24");
+      px(425, 43, 36, 11, "#7f5539"); px(427, 45, 32, 7, "#b08968"); px(431, 48, 24, 2, "#ede0d4");
+
+      drawRoundMeetingTable(180, 80, tick);
+      drawSofaLounge(tick);
+    }
+
+    function drawRoundMeetingTable(cx, cy, tick) {
+      px(cx - 29, cy - 8, 8, 10, "#9c6a47"); px(cx + 21, cy - 8, 8, 10, "#9c6a47");
+      px(cx - 18, cy + 12, 10, 8, "#9c6a47"); px(cx + 8, cy + 12, 10, 8, "#9c6a47");
+      px(cx - 19, cy + 11, 38, 6, "rgba(58,39,28,0.2)");
+      px(cx - 4, cy + 6, 8, 8, "#6b472f");
+      px(cx - 16, cy - 11, 32, 22, "#7c4f2f"); px(cx - 20, cy - 7, 40, 14, "#7c4f2f");
+      px(cx - 15, cy - 9, 30, 18, "#cfa06b"); px(cx - 18, cy - 6, 36, 12, "#cfa06b");
+      px(cx - 12, cy - 7, 24, 10, "#dbb280");
+      px(cx - 4, cy - 4, 9, 7, "#fffdf7"); px(cx - 2, cy - 2, 5, 1, "#64748b"); px(cx - 2, cy, 4, 1, "#3b82f6");
+      px(cx - 13, cy - 2, 4, 4, "#fffbeb"); px(cx - 12, cy - 2, 2, 1, "#78350f");
+      px(cx + 9, cy - 4, 4, 4, "#fde68a"); px(cx + 10, cy - 4, 2, 1, "#78350f");
+      const s = Math.floor(tick / 16) % 3;
+      px(cx - 12, cy - 5 - s, 1, 2, "rgba(255,255,255,0.75)");
+      px(cx + 10, cy - 7 - ((s + 1) % 3), 1, 2, "rgba(255,255,255,0.75)");
+    }
+
+    function drawSofaLounge(tick) {
+      const cx = 304, cy = 170;
+      px(cx, cy + 8, 22, 22, "#7c5032"); px(cx + 1, cy + 9, 20, 14, "#c89b6e"); px(cx + 1, cy + 23, 20, 6, "#8d5c3c");
+      px(cx + 3, cy + 1, 11, 11, "#374151"); px(cx + 4, cy + 2, 9, 4, "#6b7280"); px(cx + 5, cy + 3, 2, 1, "#22c55e");
+      px(cx + 5, cy + 7, 5, 4, "#1f2937"); px(cx + 6, cy + 9, 3, 3, "#fef3c7"); px(cx + 15, cy + 13, 4, 3, "#fde68a");
+      px(cx + 7, cy - 1 - (Math.floor(tick / 14) % 4), 1, 2, "rgba(255,255,255,0.8)");
+
+      const sx = 350, sy = 174;
+      px(sx + 2, sy + 20, 60, 4, "rgba(58,39,28,0.2)");
+      px(sx, sy, 64, 21, "#2c5e52"); px(sx + 2, sy + 2, 60, 8, "#3e8271");
+      px(sx + 6, sy + 10, 24, 9, "#52a38f"); px(sx + 34, sy + 10, 24, 9, "#52a38f");
+      px(sx + 1, sy + 6, 5, 14, "#357061"); px(sx + 58, sy + 6, 5, 14, "#357061");
+      px(sx + 8, sy + 6, 7, 6, "#fbbf24"); px(sx + 49, sy + 6, 7, 6, "#fb7185");
+
+      px(364, 206, 36, 13, "#7c5032"); px(366, 207, 32, 9, "#cfa06b");
+      px(370, 209, 7, 5, "#ffffff"); px(372, 210, 3, 2, "#38bdf8");
+      px(386, 209, 4, 4, "#fffbeb"); px(387, 209, 2, 1, "#78350f");
+
+      px(424, 184, 20, 20, "#9a3412"); px(426, 186, 16, 16, "#ea580c"); px(426, 188, 12, 12, "#fb923c");
+      drawPlant(448, 166, "monstera");
+      drawPlant(12, 246, "succulent");
+
+      const catX = 334, catY = 216;
+      px(catX - 2, catY + 2, 18, 10, "#9f1239"); px(catX, catY + 3, 14, 8, "#fb7185");
+      const br = Math.floor(tick / 35) % 2;
+      px(catX + 2, catY + 4 - br, 10, 5 + br, "#f59e0b");
+      px(catX + 4, catY + 4 - br, 2, 2, "#b45309"); px(catX + 7, catY + 4 - br, 2, 2, "#b45309");
+      px(catX + 2, catY + 3, 2, 2, "#f59e0b"); px(catX + 5, catY + 3, 2, 2, "#f59e0b");
+      px(catX + 12, catY + 6 + (Math.floor(tick / 24) % 2), 3, 2, "#d97706");
+    }
+
+    function drawScannerStation(agent, tick) {
+      const x = 24, y = 60;
+      px(x + 2, y + 29, 34, 4, "rgba(58,39,28,0.22)");
+      px(x, y + 12, 34, 19, "#64748b"); px(x + 1, y + 13, 32, 16, "#94a3b8");
+      px(x + 3, y + 21, 18, 6, "#cbd5e1"); px(x + 9, y + 23, 6, 1, "#475569");
+      px(x - 1, y + 4, 36, 10, "#cbd5e1"); px(x, y + 5, 34, 8, "#e2e8f0");
+      px(x + 4, y + 6, 20, 6, "#1e293b"); px(x + 5, y + 7, 18, 4, "#334155");
+      px(x + 26, y + 5, 6, 6, "#ffffff"); px(x + 27, y + 6, 4, 1, "#94a3b8"); px(x + 27, y + 8, 4, 1, "#94a3b8");
+      if (agent.status === "working") {
+        const b = Math.floor((Math.sin(tick * 0.22) + 1) * 7.5);
+        px(x + 5 + b, y + 7, 2, 4, "#38bdf8"); px(x + 4 + b, y + 7, 4, 4, "rgba(56,189,248,0.35)");
+        px(x - 5 + (Math.floor(tick / 6) % 5), y + 14, 6, 5, "#ffffff");
+      } else if (agent.status === "alert") {
+        const bl = Math.floor(tick / 7) % 2 === 0;
+        px(x + 6, y + 7, 16, 4, bl ? "#ef4444" : "#7f1d1d");
+        px(x - 3, y + 13, 6, 5, "#fee2e2");
+      }
+      drawStationLamp(x + 28, y - 1, agent.status, tick);
+    }
+
+    function drawAuthorDeskBack() { px(68, 174, 16, 14, "#475569"); px(70, 176, 12, 10, "#64748b"); }
+    function drawAuthorDeskFront(agent, tick) {
+      const x = 28, y = 192;
+      px(x + 2, y + 25, 96, 4, "rgba(58,39,28,0.22)");
+      px(x, y, 96, 22, "#7c4f2f"); px(x + 2, y + 2, 92, 15, "#c6925c"); px(x + 2, y + 17, 92, 5, "#8f5c38");
+      px(x + 3, y + 22, 4, 5, "#5c381f"); px(x + 89, y + 22, 4, 5, "#5c381f");
+      drawMonitor(x + 7, y - 4, 24, 15, agent.status, tick, 0);
+      drawMonitor(x + 65, y - 4, 24, 15, agent.status, tick, 1);
+      px(x + 37, y + 6, 20, 5, "#334155"); px(x + 38, y + 7, 18, 3, "#64748b"); px(x + 59, y + 7, 3, 4, "#475569");
+      px(x + 36, y + 13, 10, 4, "#2563eb"); px(x + 37, y + 12, 8, 2, "#f59e0b"); px(x + 54, y + 12, 4, 4, "#fffbeb");
+      drawStationLamp(x + 90, y - 5, agent.status, tick);
+    }
+
+    function drawMonitor(x, y, w, h, status, tick, variant) {
+      px(x + Math.floor(w / 2) - 2, y + h, 4, 3, "#334155");
+      px(x + Math.floor(w / 2) - 4, y + h + 2, 8, 2, "#1e293b");
+      px(x, y, w, h, "#1e293b");
+      if (status === "working") {
+        px(x + 2, y + 2, w - 4, h - 4, "#0f172a");
+        const sc = Math.floor(tick / 6) % 4;
+        if (variant === 0) {
+          px(x + 4, y + 4, 10, 1, "#38bdf8"); px(x + 4, y + 6 + (sc % 2), 14, 1, "#4ade80");
+          px(x + 4, y + 9, 8 + sc, 1, "#fde047"); px(x + 4, y + 11, 12, 1, "#a7f3d0");
+        } else {
+          px(x + 4, y + 6, 4, 4, "#f59e0b"); px(x + 8, y + 7, 3, 1, "#94a3b8");
+          px(x + 11, y + 6, 4, 4, "#22c55e"); px(x + 15, y + 7, 3, 1, "#94a3b8");
+          px(x + 18, y + 6, 3, 4, sc % 2 === 0 ? "#38bdf8" : "#4ade80");
+        }
+      } else if (status === "alert") {
+        px(x + 2, y + 2, w - 4, h - 4, Math.floor(tick / 7) % 2 === 0 ? "#991b1b" : "#450a0a");
+        px(x + 11, y + 4, 2, 5, "#fef08a"); px(x + 11, y + 10, 2, 2, "#fef08a");
+      } else {
+        px(x + 2, y + 2, w - 4, h - 4, "#1e3a5f");
+        px(x + 4 + (Math.floor(tick / 14) % (w - 9)), y + 7, 2, 2, "#93c5fd");
+      }
+    }
+
+    function drawFilingCabinets(agent, tick) {
+      const x = 256, y = 44;
+      px(x + 2, y + 32, 78, 4, "rgba(58,39,28,0.2)");
+      for (let i = 0; i < 3; i++) {
+        const cx = x + i * 26;
+        px(cx, y, 24, 33, "#6d452a"); px(cx + 1, y + 1, 22, 31, "#9a6842");
+        for (let d = 0; d < 3; d++) {
+          const dy = y + 3 + d * 10;
+          const isOpen = agent.status === "working" && i === Math.floor(tick / 28) % 3 && d === 1;
+          const pull = isOpen ? 3 : 0;
+          px(cx + 3, dy + pull, 18, 8, isOpen ? "#d8b080" : "#b88456");
+          px(cx + 9, dy + 3 + pull, 6, 2, "#fef3c7");
+          if (isOpen) { px(cx + 5, dy, 4, 3, "#38bdf8"); px(cx + 10, dy, 4, 3, "#4ade80"); px(cx + 15, dy, 3, 3, "#facc15"); }
+        }
+      }
+      if (agent.status === "working") {
+        for (let p = 0; p < 5; p++) {
+          px(x + 10 + ((tick * 1.4 + p * 16) % 62), y + 12 + Math.sin(tick * 0.16 + p) * 6, 2, 2, p % 2 === 0 ? "#34d399" : "#38bdf8");
+        }
+      } else if (agent.status === "alert") {
+        px(x + 28, y + 33, 6, 5, "#ffffff"); px(x + 36, y + 35, 6, 5, "#fee2e2"); px(x + 31, y + 34, 4, 1, "#ef4444");
+      }
+      drawStationLamp(x + 76, y - 3, agent.status, tick);
+    }
+
+    function drawDirectorDeskBack() { px(208, 174, 16, 14, "#4c1d24"); px(210, 176, 12, 10, "#7f1d1d"); }
+    function drawDirectorDeskFront(agent, tick) {
+      const x = 172, y = 192;
+      px(x + 2, y + 25, 88, 4, "rgba(58,39,28,0.22)");
+      px(x, y, 88, 22, "#5b2c20"); px(x + 2, y + 2, 84, 15, "#8c4a36"); px(x + 2, y + 17, 84, 5, "#6b3526");
+      px(x + 3, y + 22, 4, 5, "#462016"); px(x + 81, y + 22, 4, 5, "#462016");
+      px(x + 26, y + 4, 36, 11, "#1e5631"); px(x + 34, y + 5, 16, 9, "#fffdf7");
+      px(x + 36, y + 7, 10, 1, "#94a3b8"); px(x + 36, y + 9, 8, 1, "#94a3b8");
+      px(x + 8, y + 9, 8, 3, "#d97706"); px(x + 11, y + 5, 2, 4, "#fbbf24"); px(x + 7, y + 2, 10, 4, "#16a34a");
+      if (agent.status === "working") {
+        px(x + 5, y + 5, 14, 6, "rgba(74,222,128,0.25)");
+        px(x + 44 + (Math.floor(tick / 10) % 2) * 2, y + 7, 4, 1, "#dc2626"); px(x + 46, y + 10, 2, 2, "#16a34a");
+      } else if (agent.status === "alert" && Math.floor(tick / 7) % 2 === 0) {
+        px(x + 38, y + 6, 2, 2, "#ef4444"); px(x + 42, y + 6, 2, 2, "#ef4444");
+        px(x + 40, y + 8, 2, 2, "#ef4444"); px(x + 38, y + 10, 2, 2, "#ef4444"); px(x + 42, y + 10, 2, 2, "#ef4444");
+      }
+      px(x + 68, y + 5, 12, 8, "#fde68a"); px(x + 70, y + 4, 10, 7, "#fef3c7"); px(x + 54, y + 10, 6, 4, "#dc2626");
+      drawStationLamp(x + 82, y - 5, agent.status, tick);
+    }
+
+    function drawMailboxStation(agent, tick) {
+      const x = 416, y = 74;
+      const sh = agent.status === "alert" ? (Math.floor(tick / 3) % 2 === 0 ? -1 : 1) : 0;
+      px(x + 3, y + 30, 18, 4, "rgba(58,39,28,0.22)");
+      px(x + 10, y + 16, 4, 16, "#7c5032"); px(x + 7, y + 30, 10, 3, "#5c381f");
+      px(x + 3 + sh, y + 4, 18, 13, "#3730a3"); px(x + 4 + sh, y + 5, 16, 11, "#5865f2");
+      px(x + 5 + sh, y + 4, 14, 2, "#818cf8"); px(x + 7 + sh, y + 9, 3, 2, "#ffffff");
+      px(x + 14 + sh, y + 9, 3, 2, "#ffffff"); px(x + 8 + sh, y + 13, 8, 2, "#1e1b4b");
+      if (agent.status === "idle") px(x + 21 + sh, y + 10, 5, 2, "#ef4444");
+      else { px(x + 21 + sh, y + 2, 2, 9, "#ef4444"); px(x + 23 + sh, y + 2, 4, 3, "#ef4444"); }
+      if (agent.status === "alert") {
+        const r = Math.floor(tick / 6) % 3;
+        px(x - 1 - r * 2, y + 6, 2, 6, r === 0 ? "#ef4444" : "#fca5a5");
+        px(x + 24 + r * 2, y + 6, 2, 6, r === 0 ? "#ef4444" : "#fca5a5");
+      }
+      drawStationLamp(x + 10, y - 3, agent.status, tick);
+    }
+
+    /* ----- 2F DYNAMIC QUESTION BANK LIBRARY ----- */
+    function drawDynamicBookshelf(vol, tick) {
+      const bucket = state.librarySummary.byVolume[vol.key] || { total: 0, lamp: "idle" };
+      const { x, y, w, h, spines } = vol;
+      const isFull = bucket.total >= 8;
+
+      // Golden full-shelf glow aura!
+      if (isFull) {
+        const pulse = 0.22 + 0.14 * Math.sin(tick * 0.08 + x);
+        ctx.fillStyle = `rgba(250, 204, 21, ${pulse.toFixed(2)})`;
+        ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+      }
+
+      // Shadow
+      px(x + 2, y + h, w, 4, "rgba(58,39,28,0.24)");
+      // Outer wooden bookcase frame
+      px(x, y, w, h, "#5c381f");
+      px(x + 2, y + 2, w - 4, h - 4, "#8f5c38");
+      // 3 dark recessed shelf tiers
+      for (let tier = 0; tier < 3; tier++) {
+        px(x + 4, y + 4 + tier * 14, w - 8, 11, "#3b2416");
+      }
+
+      // Calculate visible pixel books (up to 36 slots = 3 tiers x 12 books; 8+ questions fills all 36!)
+      const fillRatio = Math.min(1, bucket.total / 8);
+      const bookCount = bucket.total === 0 ? 0 : Math.max(2, Math.round(fillRatio * 36));
+
+      for (let b = 0; b < bookCount; b++) {
+        const tier = Math.floor(b / 12);
+        const col = b % 12;
+        const bx = x + 6 + col * 6.6;
+        const bh = 8 + ((b * 7 + x) % 3); // varied natural book heights (8..10px)
+        const by = y + 4 + tier * 14 + (11 - bh);
+        const color = spines[(b + tier) % spines.length];
+        px(bx, by, 5, bh, color);
+        px(bx, by + 2, 5, 1, "rgba(255,255,255,0.45)"); // tiny gold spine band
+      }
+
+      // Sparkle pixel glints on full bookshelf!
+      if (isFull && Math.floor(tick / 14) % 2 === 0) {
+        const sx = x + 10 + ((tick * 3 + x) % (w - 20));
+        const sy = y + 6 + ((tick + y) % (h - 14));
+        px(sx, sy, 2, 2, "#fef08a");
+        px(sx + 1, sy - 1, 1, 4, "#ffffff");
+      }
+
+      // Shelf Alert / Status Beacon Lamp right beside bookcase
+      drawStationLamp(x + w - 4, y - 4, bucket.lamp, tick);
+    }
+
+    function drawFloor2Library(tick) {
+      drawWoodenFloorAndWall("#d6ac78", "#c49660");
+
+      // Cozy emerald library carpet under bookshelves & center desk
+      px(12, 42, 326, 224, "#355e4c");
+      px(15, 45, 320, 218, "#477862");
+      px(18, 48, 314, 212, "#578c74");
+
+      // Library back wall arched windows & banner
+      drawWindow(26, 6, 76, 22, tick);
+      drawWindow(136, 6, 76, 22, tick);
+      drawWindow(246, 6, 76, 22, tick);
+
+      ctx.fillStyle = "rgba(255, 249, 220, 0.16)";
+      [26, 136, 246].forEach((wx) => {
+        ctx.beginPath(); ctx.moveTo(wx, 40); ctx.lineTo(wx + 76, 40); ctx.lineTo(wx + 92, 80); ctx.lineTo(wx + 16, 80); ctx.closePath(); ctx.fill();
+      });
+
+      // Staircase (Down to 1F / Up to 3F)
+      drawPixelStaircase("both");
+
+      // Right-Side Library Reading Nook (x: 356..468, y: 126..254)
+      px(356, 130, 112, 122, "#9c724c");
+      px(359, 133, 106, 116, "#e6d2ae");
+      // Wooden study desk + open book + green banker's lamp
+      px(374, 154, 68, 28, "#6b472f");
+      px(376, 156, 64, 22, "#b88456");
+      px(392, 160, 18, 12, "#fffdf7"); // open reference book
+      px(400, 160, 2, 12, "#cbd5e1");
+      px(420, 158, 10, 5, "#16a34a"); // reading lamp
+      px(424, 163, 2, 5, "#fbbf24");
+      // Book return cart
+      px(374, 206, 30, 18, "#64748b");
+      px(376, 208, 26, 12, "#94a3b8");
+      px(379, 210, 5, 8, "#38bdf8"); px(385, 210, 5, 8, "#fbbf24"); px(391, 210, 5, 8, "#fb7185");
+      // Potted plants
+      drawPlant(432, 50, "monstera");
+      drawPlant(446, 226, "monstera");
+      drawPlant(420, 228, "succulent");
+
+      // Draw all 6 Dynamic Hanlin Bookshelves!
+      VOLUMES.forEach((vol) => drawDynamicBookshelf(vol, tick));
+    }
+
+    /* ----- 3F RESERVED EXPANSION LOFT ----- */
+    function drawFloor3Expansion(tick) {
+      drawWoodenFloorAndWall("#e0bc8b", "#d0a875");
+
+      drawWindow(22, 6, 92, 23, tick);
+      drawWindow(130, 6, 92, 23, tick);
+      drawWindow(238, 6, 92, 23, tick);
+
+      ctx.fillStyle = "rgba(255, 249, 220, 0.2)";
+      [22, 130, 238].forEach((wx) => {
+        ctx.beginPath(); ctx.moveTo(wx, 40); ctx.lineTo(wx + 92, 40); ctx.lineTo(wx + 114, 96); ctx.lineTo(wx + 22, 96); ctx.closePath(); ctx.fill();
+      });
+
+      drawPixelStaircase("down");
+
+      FLOOR3_SLOTS.forEach((slot) => {
+        px(slot.x, slot.y, slot.w, slot.h, "rgba(251, 245, 232, 0.45)");
+        for (let dx = 0; dx < slot.w; dx += 8) {
+          px(slot.x + dx, slot.y, 4, 2, "#8c6239");
+          px(slot.x + dx, slot.y + slot.h - 2, 4, 2, "#8c6239");
+        }
+        for (let dy = 0; dy < slot.h; dy += 8) {
+          px(slot.x, slot.y + dy, 2, 4, "#8c6239");
+          px(slot.x + slot.w - 2, slot.y + dy, 2, 4, "#8c6239");
+        }
+        px(slot.x - 1, slot.y - 1, 5, 2, "#2563eb"); px(slot.x - 1, slot.y - 1, 2, 5, "#2563eb");
+        px(slot.x + slot.w - 4, slot.y + slot.h - 1, 5, 2, "#2563eb"); px(slot.x + slot.w - 1, slot.y + slot.h - 4, 2, 5, "#2563eb");
+      });
+
+      drawPlant(10, 52, "monstera");
+      drawPlant(334, 52, "succulent");
+      drawPlant(432, 60, "monstera");
+      drawPlant(446, 224, "monstera");
+
+      // Moving boxes & blueprint easel
+      const bx = 356, by = 186;
+      px(bx + 2, by + 28, 36, 4, "rgba(58,39,28,0.2)");
+      px(bx, by + 10, 22, 19, "#a16207"); px(bx + 1, by + 11, 20, 17, "#d97706"); px(bx + 1, by + 16, 20, 2, "#fef3c7");
+      px(bx + 18, by + 14, 18, 15, "#854d0e"); px(bx + 19, by + 15, 16, 13, "#ca8a04"); px(bx + 19, by + 19, 16, 2, "#fef3c7");
+      px(bx + 6, by, 16, 12, "#92400e"); px(bx + 7, by + 1, 14, 10, "#eab308");
+
+      const ex = 414, ey = 176;
+      px(ex + 6, ey + 20, 2, 12, "#7c5032"); px(ex + 16, ey + 20, 2, 12, "#7c5032");
+      px(ex, ey, 24, 20, "#6b472f"); px(ex + 2, ey + 2, 20, 16, "#1d4ed8");
+      px(ex + 4, ey + 5, 16, 1, "#93c5fd"); px(ex + 4, ey + 9, 10, 1, "#93c5fd");
+      px(ex + 4, ey + 13, 14, 1, "#93c5fd"); px(ex + 16, ey + 8, 4, 4, "#fde047");
+    }
+
+    /* ----- CHARACTER MOVEMENT, PROXIMITY CHAT & HOLOLIVE EN MYTH PIXEL ART ----- */
+    function releaseChatLock(agent) {
+      if (!agent) return;
+      if (agent.chatPartnerId) {
+        const partner = agentMap.get(agent.chatPartnerId);
+        if (partner && partner.chatPartnerId === agent.id) {
+          partner.chatPartnerId = null;
+          partner.chattingTimer = 0;
+          if (partner.activity === "chatting") partner.activity = "roaming";
+          partner.chatCooldown = 260;
+        }
+        agent.chatPartnerId = null;
+      }
+      agent.chattingTimer = 0;
+      if (agent.activity === "chatting") agent.activity = "home";
+    }
+
+    function checkProximityConversations() {
+      if (state.simModeActive || state.currentFloor !== "1F") return;
+      const candidates = [...agentMap.values()].filter(
+        (a) =>
+          a.status === "idle" &&
+          a.floor === "1F" &&
+          !a.holdingFolder &&
+          a.chatCooldown <= 0 &&
+          !a.chatPartnerId &&
+          (a.activity === "roaming" || a.activity === "walking" || a.activity === "lounge" || a.activity === "meeting")
+      );
+
+      for (let i = 0; i < candidates.length; i++) {
+        for (let j = i + 1; j < candidates.length; j++) {
+          const a = candidates[i];
+          const b = candidates[j];
+          if (a.chatPartnerId || b.chatPartnerId) continue;
+          const dist = Math.hypot(a.curX - b.curX, a.curY - b.curY);
+          if (dist < 42 && dist > 6) {
+            // Stop both & face each other for a cute staggered Myth conversation!
+            a.path = []; a.onArrive = null; a.seatedNow = false;
+            b.path = []; b.onArrive = null; b.seatedNow = false;
+            a.activity = "chatting"; b.activity = "chatting";
+            a.chatPartnerId = b.id; b.chatPartnerId = a.id;
+            a.chattingTimer = 270; b.chattingTimer = 270;
+            a.facing = a.curX <= b.curX ? "right" : "left";
+            b.facing = b.curX < a.curX ? "right" : "left";
+
+            const linesA = MYTH_CHATS[a.id] || IDLE_CHATS;
+            const linesB = MYTH_CHATS[b.id] || IDLE_CHATS;
+            a.chatBubble = linesA[Math.floor(Math.random() * linesA.length)];
+            a.chatTimer = 125;
+            b.chatBubble = "";
+            b.chatTimer = 0;
+
+            scheduleStep(2100, () => {
+              if (a.chatPartnerId === b.id && b.status === "idle" && b.activity === "chatting") {
+                a.chatTimer = 0;
+                b.chatBubble = linesB[Math.floor(Math.random() * linesB.length)];
+                b.chatTimer = 125;
+                b.nodTimer = 20;
+              }
+            });
+
+            syncDOM();
+            return;
+          }
+        }
+      }
+    }
+
+    function stepAgentMovement(agent) {
+      if (agent.chatTimer > 0) {
+        agent.chatTimer--;
+        if (agent.chatTimer === 0) agent.chatBubble = "";
+      }
+      if (agent.nodTimer > 0) agent.nodTimer--;
+      if (agent.chatCooldown > 0) agent.chatCooldown--;
+
+      if (agent.chattingTimer > 0) {
+        agent.chattingTimer--;
+        if (agent.chattingTimer === 0) {
+          agent.chatPartnerId = null;
+          agent.chatCooldown = 480; // ~8s cooldown before next random chat
+          if (agent.activity === "chatting") agent.activity = "roaming";
+          syncDOM();
+        }
+        return;
+      }
+
+      if (agent.path.length > 0) {
+        const target = agent.path[0];
+        const dx = target.x - agent.curX;
+        const dy = target.y - agent.curY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist <= agent.walkSpeed) {
+          agent.curX = target.x;
+          agent.curY = target.y;
+          agent.path.shift();
+          if (agent.path.length === 0) {
+            const cb = agent.onArrive;
+            agent.onArrive = null;
+            if (cb) cb();
+          }
+        } else {
+          agent.curX += (dx / dist) * agent.walkSpeed;
+          agent.curY += (dy / dist) * agent.walkSpeed;
+          if (Math.abs(dx) > Math.abs(dy)) agent.facing = dx < 0 ? "left" : "right";
+          else agent.facing = dy < 0 ? "up" : "down";
+        }
+      }
+    }
+
+    // Ina's signature animated pixel tentacles! (idle sway/tap floor, working hold books/folders, alert zig-zag!)
+    function drawInaTentacles(x, y, agent, tick) {
+      const isWorking = agent.status === "working" || agent.holdingFolder;
+      const isAlert = agent.status === "alert";
+
+      const drawTentacleCurve = (startX, startY, dir, phase, carryBookColor) => {
+        const segs = 6;
+        let tipX = startX, tipY = startY;
+        for (let s = 1; s <= segs; s++) {
+          const t = s / segs;
+          let wave, lift;
+          if (isAlert) {
+            wave = (s % 2 === 0 ? 1 : -1) * 2.5;
+            lift = -s * 2.3;
+          } else if (isWorking) {
+            wave = Math.sin(tick * 0.14 + phase + s * 0.6) * 1.4;
+            lift = -s * 1.7 + Math.sin(tick * 0.12 + phase) * 1.2;
+          } else {
+            // Gentle idle wriggle / floor tap!
+            wave = Math.sin(tick * 0.08 + phase + s * 0.55) * 2.2;
+            lift = Math.sin(tick * 0.07 + phase) * 2.5 + (s > 4 ? 1.5 : -0.4 * s);
+          }
+          const sx = startX + dir * (s * 2.4) + wave;
+          const sy = startY + lift;
+          const thick = s < 4 ? 3 : 2;
+          px(sx - 1, sy - 1, thick + 1, thick + 1, "#2a1f3d"); // crisp dark purple outline
+          px(sx, sy, thick, thick, s % 2 === 0 ? "#5b4585" : "#48366b"); // purple-gray body
+          if (s === 2 || s === 4) {
+            px(sx, sy + 1, 1, 1, "#b49ce0"); // tiny lavender suction highlight
+          }
+          tipX = sx;
+          tipY = sy;
+        }
+
+        // When working or delivering, Ina's tentacles help hold colorful pixel books/folders!
+        if (carryBookColor && isWorking) {
+          px(tipX - 3, tipY - 4, 6, 5, "#2f2118");
+          px(tipX - 2, tipY - 3, 4, 3, carryBookColor);
+          px(tipX - 1, tipY - 2, 3, 1, "#fffbeb");
+        }
+      };
+
+      // 3 distinct animated tentacles around Ina (left, right, and rear-right!)
+      drawTentacleCurve(x - 5, y + 4, -1, 0.0, "#38bdf8");
+      drawTentacleCurve(x + 4, y + 4, 1, 2.1, "#fbbf24");
+      drawTentacleCurve(x + 2, y + 7, 1, 4.2, null);
+    }
+
+    function drawCharacter(agent, tick) {
+      const isWalking = agent.path.length > 0;
+      const seated = !isWalking && agent.seatedNow;
+      let cx = agent.curX, cy = agent.curY, bobY = 0, shakeX = 0, walkFrame = 0;
+
+      if (isWalking) {
+        walkFrame = Math.floor(tick / 6) % 2;
+        bobY = walkFrame === 0 ? 0 : -1;
+      } else if (agent.nodTimer > 0) {
+        bobY = Math.floor(agent.nodTimer / 5) % 2 === 0 ? 2 : 0;
+      } else if (agent.status === "working" && agent.activity === "home") {
+        if (agent.id === "librarian" && agent.floor === "1F") {
+          cx += Math.round(Math.sin(tick * 0.055) * 14);
+          walkFrame = Math.floor(tick / 7) % 2;
+        } else if (!seated) {
+          cx += Math.round(Math.sin(tick * 0.09) * 3);
+          walkFrame = Math.floor(tick / 8) % 2;
+        }
+        bobY = Math.floor(tick / 6) % 2 === 0 ? -1 : 0;
+      } else if (agent.status === "alert") {
+        shakeX = Math.floor(tick / 4) % 2 === 0 ? -1 : 1;
+        bobY = Math.floor(tick / 5) % 2 === 0 ? -2 : 0;
+      } else {
+        bobY = Math.sin(tick * 0.06 + cx * 0.2) > 0.4 ? -1 : 0;
+      }
+
+      const x = Math.round(cx + shakeX);
+      const y = Math.round(cy + bobY);
+      const myth = agent.myth;
+
+      // Ground shadow
+      if (!seated) px(x - 6, Math.round(cy) + 12, 12, 3, "rgba(58,39,28,0.24)");
+
+      // --- BACK LAYER: Tails, Wings, Long Back Hair & Ina's Tentacles ---
+      if (myth === "ina") {
+        drawInaTentacles(x, y, agent, tick);
+        // Cute small squishy dark-purple wings behind shoulders
+        const wingFlap = Math.floor(tick / 14) % 2;
+        px(x - 10, y - 1 + wingFlap, 4, 4, "#3b0764");
+        px(x - 9, y + wingFlap, 3, 2, "#7e22ce");
+        px(x + 6, y - 1 + wingFlap, 4, 4, "#3b0764");
+        px(x + 6, y + wingFlap, 3, 2, "#7e22ce");
+        // Long purple-indigo back hair
+        px(x - 7, y - 7, 14, 13, "#3b2c59");
+        px(x - 6, y - 6, 12, 11, "#55427d");
+      } else if (myth === "gura") {
+        // Animated wagging shark tail!
+        const tailWag = Math.round(Math.sin(tick * (agent.status === "working" ? 0.28 : 0.12)) * 2);
+        px(x + 5, y + 4 + tailWag, 5, 4, "#475569");
+        px(x + 6, y + 5 + tailWag, 4, 2, "#7dd3fc");
+        px(x + 9, y + 2 + tailWag, 3, 3, "#64748b"); // upper fin
+        px(x + 9, y + 6 + tailWag, 2, 2, "#64748b"); // lower fin
+      } else if (myth === "calli") {
+        // Flowing sakura-magenta long back hair
+        px(x - 7, y - 8, 14, 14, "#be185d");
+        px(x - 6, y - 7, 12, 12, "#f472b6");
+      } else if (myth === "kiara") {
+        // Fluttering flaming orange-gold side wings!
+        const flap = Math.floor(tick / (agent.status === "idle" ? 14 : 6)) % 2;
+        px(x - 10, y - 2 + flap, 5, 5, "#ea580c");
+        px(x - 9, y - 1 + flap, 4, 3, "#fde047");
+        px(x + 5, y - 2 + flap, 5, 5, "#ea580c");
+        px(x + 5, y - 1 + flap, 4, 3, "#fde047");
+        // Orange-to-red gradient long hair
+        px(x - 7, y - 7, 14, 7, "#fb923c");
+        px(x - 7, y, 14, 6, "#dc2626");
+      } else if (myth === "ame") {
+        // Blonde side ponytail peeking on the left!
+        const sway = Math.floor(tick / 18) % 2;
+        px(x - 9, y - 9 + sway, 4, 8, "#d4a234");
+        px(x - 8, y - 8 + sway, 3, 6, "#f5d061");
+      }
+
+      // --- LEGS / SHOES ---
+      if (!seated) {
+        const lY = y + 7 + (walkFrame === 0 ? 0 : -2);
+        const rY = y + 7 + (walkFrame === 1 ? 0 : -2);
+        px(x - 4, lY, 3, 5, agent.pantsColor);
+        px(x + 1, rY, 3, 5, agent.pantsColor);
+        px(x - 4, lY + 4, 3, 2, "#2f2118");
+        px(x + 1, rY + 4, 3, 2, "#2f2118");
+      }
+
+      // --- TORSO & ICONIC OUTFITS ---
+      px(x - 6, y - 1, 12, 9, "#2f2118");
+      if (myth === "ame") {
+        // Khaki detective trench coat + white shirt + red tie
+        px(x - 5, y, 10, 7, "#d6b585");
+        px(x - 5, y + 5, 10, 2, "#b8915c");
+        px(x - 2, y, 4, 5, "#ffffff");
+        px(x - 1, y + 1, 2, 4, "#dc2626"); // detective red tie
+        px(x - 4, y + 3, 1, 1, "#7c4a27"); px(x + 3, y + 3, 1, 1, "#7c4a27"); // coat buttons
+      } else if (myth === "gura") {
+        // Two-tone light blue-gray shark hoodie + white front + navy bow
+        px(x - 5, y, 10, 7, "#7dd3fc");
+        px(x - 5, y, 3, 7, "#64748b");
+        px(x + 2, y, 3, 7, "#64748b");
+        px(x - 2, y, 4, 7, "#ffffff");
+        px(x - 2, y + 1, 4, 1, "#1d4ed8"); // shark hoodie trim
+      } else if (myth === "ina") {
+        // Deep purple priestess robe + gold trim
+        px(x - 5, y, 10, 7, "#4c1d95");
+        px(x - 3, y, 6, 6, "#6d28d9");
+        px(x - 2, y + 1, 4, 1, "#fbbf24"); // gold collar brooch
+        px(x - 4, y + 5, 8, 1, "#fbbf24"); // gold belt accent
+      } else if (myth === "calli") {
+        // Black, crimson-red & white stylish reaper jacket
+        px(x - 5, y, 10, 7, "#18181b");
+        px(x - 2, y, 4, 6, "#ffffff");
+        px(x - 3, y + 1, 1, 5, "#dc2626");
+        px(x + 2, y + 1, 1, 5, "#dc2626");
+        px(x - 4, y + 5, 8, 2, "#991b1b"); // crimson sash
+      } else if (myth === "kiara") {
+        // White & vermilion-orange uniform + cute bow tie + postman satchel strap
+        px(x - 5, y, 10, 7, "#ffffff");
+        px(x - 5, y + 4, 10, 3, "#ea580c");
+        px(x - 2, y + 1, 4, 2, "#f97316"); // cute bow tie
+        px(x - 1, y + 1, 2, 1, "#fde047");
+        px(x - 4, y, 2, 2, "#92400e"); px(x - 2, y + 2, 2, 2, "#92400e"); px(x, y + 4, 2, 2, "#92400e"); // satchel strap
+      }
+
+      // --- ARMS & SIGNATURE PROPS ---
+      if (agent.holdingFolder) {
+        px(x - 7, y + 1, 3, 5, agent.vestColor); px(x + 4, y + 1, 3, 5, agent.vestColor);
+        const fx = agent.facing === "left" ? x - 9 : agent.facing === "right" ? x + 2 : x - 4;
+        px(fx, y + 1, 8, 7, "#2f2118"); px(fx + 1, y + 2, 6, 5, agent.folderColor); px(fx + 2, y + 3, 4, 2, "#ffffff");
+      } else if (agent.status === "alert" && !isWalking) {
+        px(x - 8, y - 4, 3, 6, agent.vestColor); px(x - 8, y - 6, 2, 2, "#fed7aa");
+        px(x + 5, y - 4, 3, 6, agent.vestColor); px(x + 6, y - 6, 2, 2, "#fed7aa");
+        if (myth === "calli") {
+          // Calli raises red pen sharply!
+          px(x + 7, y - 10, 2, 6, "#ef4444"); px(x + 7, y - 11, 2, 1, "#fde047");
+        }
+        px(x + 7, y - 12 + (Math.floor(tick / 6) % 3), 2, 3, "#38bdf8");
+      } else if (agent.status === "working" && !isWalking) {
+        const hs = Math.floor(tick / 5) % 2;
+        px(x - 7, y + 1 + hs, 2, 5, agent.vestColor); px(x - 7, y + 5 + hs, 2, 2, "#fed7aa");
+        px(x + 5, y + 2 - hs, 2, 5, agent.vestColor); px(x + 5, y + 6 - hs, 2, 2, "#fed7aa");
+        if (myth === "ame") {
+          // Ame holds magnifying glass!
+          px(x + 7, y + 1 - hs, 4, 4, "#94a3b8"); px(x + 8, y + 2 - hs, 2, 2, "#bae6fd");
+          px(x + 6, y + 5 - hs, 2, 2, "#7c4a27");
+        } else if (myth === "calli") {
+          // Calli grades strictly with red pen!
+          px(x + 6, y + 1 - hs, 2, 6, "#ef4444"); px(x + 6, y + 7 - hs, 1, 1, "#7f1d1d");
+        } else if (myth === "kiara") {
+          // Kiara waves sealed Discord envelope!
+          px(x + 6, y + 1 - hs, 6, 4, "#ffffff"); px(x + 8, y + 2 - hs, 2, 2, "#ef4444");
+        }
+      } else if (isWalking) {
+        const sw = walkFrame === 0 ? -1 : 1;
+        px(x - 7, y + 1 + sw, 2, 5, agent.vestColor); px(x - 7, y + 5 + sw, 2, 2, "#fed7aa");
+        px(x + 5, y + 1 - sw, 2, 5, agent.vestColor); px(x + 5, y + 5 - sw, 2, 2, "#fed7aa");
+        if (myth === "kiara") {
+          px(x + 6, y + 4 - sw, 5, 4, "#ffffff"); px(x + 8, y + 5 - sw, 1, 1, "#ef4444");
+        } else if (myth === "ame") {
+          px(x + 6, y + 3 - sw, 4, 4, "#94a3b8"); px(x + 7, y + 4 - sw, 2, 2, "#bae6fd");
+        }
+      } else {
+        // Idle / Strolling Pause / Chatting: cozy coffee cup or signature prop!
+        const sip = Math.sin(tick * 0.045 + cx * 0.1) > 0.65 ? -2 : 0;
+        px(x - 7, y + 1, 2, 5, agent.vestColor); px(x - 7, y + 5, 2, 2, "#fed7aa");
+        px(x + 5, y + 1 + sip, 3, 4, agent.vestColor);
+        if (myth === "ame" && agent.activity !== "lounge") {
+          // Ame inspecting with magnifying glass
+          px(x + 7, y + sip, 4, 4, "#94a3b8"); px(x + 8, y + 1 + sip, 2, 2, "#e0f2fe");
+          px(x + 7, y + 4 + sip, 2, 2, "#7c4a27");
+        } else {
+          px(x + 7, y + 2 + sip, 4, 4, "#fffbeb"); px(x + 8, y + 2 + sip, 2, 1, "#78350f");
+          px(x + 11, y + 3 + sip, 1, 2, "#fffbeb");
+          px(x + 8, y - 1 + sip - (Math.floor(tick / 12) % 3), 1, 2, "rgba(255,255,255,0.85)");
+        }
+      }
+
+      // --- HEAD, HAIR & SIGNATURE HEADGEAR ---
+      px(x - 6, y - 12, 12, 11, "#2f2118");
+      px(x - 5, y - 11, 10, 9, "#ffe4c4"); // warm soft anime chibi skin tone
+      px(x - 4, y - 5, 2, 1, "#fda4af"); px(x + 2, y - 5, 2, 1, "#fda4af"); // rosy cheeks
+
+      if (myth === "ame") {
+        // Golden blonde bangs
+        px(x - 6, y - 13, 12, 4, "#f5d061");
+        px(x - 5, y - 12, 10, 2, "#fef08a");
+        px(x - 6, y - 10, 2, 6, "#f5d061"); px(x + 4, y - 10, 2, 6, "#f5d061");
+        // Brown detective beret cap
+        px(x - 7, y - 15, 13, 3, "#7c4a27");
+        px(x - 5, y - 17, 10, 2, "#9c6338");
+        px(x + 2, y - 15, 2, 1, "#fde047"); // gold badge
+      } else if (myth === "gura") {
+        // Platinum white-blue bangs + cyan highlights
+        px(x - 6, y - 12, 12, 3, "#e2e8f0");
+        px(x - 6, y - 10, 2, 5, "#cbd5e1"); px(x + 4, y - 10, 2, 5, "#cbd5e1");
+        px(x - 5, y - 10, 1, 3, "#38bdf8"); px(x + 4, y - 10, 1, 3, "#38bdf8");
+        // Cute Shark Hood on top of head with white teeth & dorsal fin!
+        px(x - 7, y - 16, 14, 4, "#64748b");
+        px(x - 6, y - 17, 12, 2, "#7dd3fc");
+        px(x - 1, y - 19, 3, 2, "#64748b"); // tiny shark fin
+        // tiny shark teeth along hood brim
+        px(x - 4, y - 13, 2, 1, "#ffffff"); px(x - 1, y - 13, 2, 1, "#ffffff"); px(x + 2, y - 13, 2, 1, "#ffffff");
+        // tiny shark eyes on hood
+        px(x - 5, y - 15, 1, 1, "#0f172a"); px(x + 4, y - 15, 1, 1, "#0f172a");
+      } else if (myth === "ina") {
+        // Deep purple-indigo bangs + iconic squishy orange hair flaps
+        px(x - 6, y - 14, 12, 4, "#4c3a6e");
+        px(x - 6, y - 10, 2, 6, "#4c3a6e"); px(x + 4, y - 10, 2, 6, "#4c3a6e");
+        px(x - 7, y - 12, 2, 3, "#f59e0b"); px(x + 5, y - 12, 2, 3, "#f59e0b"); // squishy flaps!
+        // Floating bobbing golden-purple halo!
+        const haloBob = Math.round(Math.sin(tick * 0.08) * 1);
+        px(x - 4, y - 18 + haloBob, 8, 2, "#fde047");
+        px(x - 2, y - 18 + haloBob, 4, 1, "#c084fc");
+      } else if (myth === "calli") {
+        // Pink bangs + side locks
+        px(x - 6, y - 14, 12, 4, "#f472b6");
+        px(x - 5, y - 13, 10, 1, "#fbcfe8");
+        px(x - 6, y - 10, 2, 6, "#f472b6"); px(x + 4, y - 10, 2, 6, "#f472b6");
+        // Cute mini gold crown + black reaper bow
+        px(x - 4, y - 16, 8, 2, "#18181b");
+        px(x - 3, y - 18, 1, 2, "#fde047"); px(x - 1, y - 18, 2, 2, "#fde047"); px(x + 2, y - 18, 1, 2, "#fde047");
+        px(x - 3, y - 16, 6, 1, "#fde047");
+      } else if (myth === "kiara") {
+        // Flame orange-red bangs + cyan feather hairpin
+        px(x - 6, y - 14, 12, 4, "#fb923c");
+        px(x - 6, y - 10, 2, 6, "#f97316"); px(x + 4, y - 10, 2, 6, "#f97316");
+        px(x - 5, y - 13, 3, 2, "#2dd4bf"); // cyan phoenix hairpin
+        // Cute white & orange uniform cap
+        px(x - 5, y - 16, 10, 2, "#ffffff");
+        px(x - 3, y - 17, 6, 1, "#ea580c");
+      }
+
+      // --- EXPRESSIVE CHARACTER EYES ---
+      const blink = agent.status === "idle" && tick % 110 > 105;
+      const eyeColor = agent.eyeColor || "#2f2118";
+      if (agent.status === "alert" && !isWalking) {
+        px(x - 3, y - 8, 2, 2, "#1f2937"); px(x + 1, y - 8, 2, 2, "#1f2937");
+        px(x - 1, y - 4, 2, 2, "#b91c1c");
+      } else if (blink) {
+        px(x - 3, y - 7, 2, 1, "#2f2118"); px(x + 1, y - 7, 2, 1, "#2f2118");
+      } else {
+        px(x - 3, y - 8, 2, 2, eyeColor); px(x + 1, y - 8, 2, 2, eyeColor);
+        px(x - 3, y - 8, 1, 1, "#ffffff"); px(x + 1, y - 8, 1, 1, "#ffffff");
+        if (agent.status === "working" || agent.holdingFolder || agent.activity === "chatting") {
+          px(x - 1, y - 4, 2, 1, "#b45309");
+        }
+      }
+    }
+
+    function drawAmbientEffects(tick) {
+      state.particles.forEach((p) => {
+        p.y += p.speedY;
+        if (p.y < 36) p.y = 190;
+        ctx.fillStyle = `rgba(255,252,232,${(0.22 + 0.22 * Math.sin(tick * 0.04 + p.phase)).toFixed(2)})`;
+        ctx.fillRect(Math.round(p.x + Math.sin(tick * 0.02 + p.phase) * 3), Math.round(p.y), 1, 1);
+      });
+
+      for (let i = state.sparkles.length - 1; i >= 0; i--) {
+        const sp = state.sparkles[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+        if (sp.life <= 0) { state.sparkles.splice(i, 1); continue; }
+        px(sp.x, sp.y, 2, 2, sp.life % 4 < 2 ? "#ffffff" : sp.color);
+      }
+
+      if (state.currentFloor === "1F") {
+        for (let i = state.paperPlanes.length - 1; i >= 0; i--) {
+          const pl = state.paperPlanes[i];
+          pl.x += pl.vx; pl.y += pl.vy + Math.sin(pl.life * 0.25) * 0.25; pl.life++;
+          if (pl.life > pl.maxLife || pl.x > LOGICAL_W + 6) { state.paperPlanes.splice(i, 1); continue; }
+          px(pl.x, pl.y, 5, 2, pl.color); px(pl.x + 2, pl.y - 1, 3, 1, "#ffffff"); px(pl.x + 1, pl.y + 2, 2, 1, pl.accent);
+        }
+      }
+    }
+
+    let frameTick = 0;
+    function renderFrame() {
+      frameTick++;
+      agentMap.forEach((a) => stepAgentMovement(a));
+      if (frameTick % 24 === 0) checkProximityConversations();
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      if (state.currentFloor === "1F") {
+        drawFloor1Room(frameTick);
+        const parser = agentMap.get("pdf_parser");
+        const librarian = agentMap.get("librarian");
+        const postman = agentMap.get("postman");
+        const author = agentMap.get("question_author");
+        const director = agentMap.get("review_director");
+
+        drawFilingCabinets(librarian, frameTick);
+        drawScannerStation(parser, frameTick);
+        drawMailboxStation(postman, frameTick);
+        drawAuthorDeskBack();
+        drawDirectorDeskBack();
+
+        if (postman.status === "working" && frameTick % 45 === 0) spawnPaperPlane(false);
+        else if (postman.status === "alert" && frameTick % 26 === 0) spawnPaperPlane(true);
+
+        const fl1 = [...agentMap.values()].filter((a) => a.floor === "1F").sort((a, b) => a.curY - b.curY);
+        fl1.filter((a) => a.curY <= 188).forEach((a) => drawCharacter(a, frameTick));
+        drawAuthorDeskFront(author, frameTick);
+        drawDirectorDeskFront(director, frameTick);
+        fl1.filter((a) => a.curY > 188).forEach((a) => drawCharacter(a, frameTick));
+      } else if (state.currentFloor === "2F") {
+        drawFloor2Library(frameTick);
+        const fl2 = [...agentMap.values()].filter((a) => a.floor === "2F").sort((a, b) => a.curY - b.curY);
+        fl2.forEach((a) => drawCharacter(a, frameTick));
+      } else {
+        drawFloor3Expansion(frameTick);
+        const fl3 = [...agentMap.values()].filter((a) => a.floor === "3F").sort((a, b) => a.curY - b.curY);
+        fl3.forEach((a) => drawCharacter(a, frameTick));
+      }
+
+      drawAmbientEffects(frameTick);
+      updateDynamicOverlays();
+      requestAnimationFrame(renderFrame);
+    }
+
+    /* =========================================================================
+       11. UI EVENT BINDINGS
+       ========================================================================= */
+    document.getElementById("btnFloor1F").addEventListener("click", () => setFloor("1F"));
+    document.getElementById("btnFloor2F").addEventListener("click", () => setFloor("2F"));
+    document.getElementById("btnFloor3F").addEventListener("click", () => setFloor("3F"));
+
+    document.getElementById("btnSimRunOne").addEventListener("click", runSimOneQuestion);
+    document.getElementById("btnSimSecondReview").addEventListener("click", runSimSecondReview);
+    document.getElementById("btnSimMeeting").addEventListener("click", gatherForMeetingAndLounge);
+    document.getElementById("btnSimAddQuestion").addEventListener("click", runSimAddQuestion);
+    document.getElementById("btnSimShelfAlert").addEventListener("click", runSimShelfAlert);
+    document.getElementById("btnSimAlert").addEventListener("click", runSimHumanAlert);
+    document.getElementById("btnSimIdleAll").addEventListener("click", () => setAllAgentsIdle());
+
+    // Collapsible Simulation Control Dock
+    const simBar = document.getElementById("simBar");
+    const simToggleBtn = document.getElementById("simToggleBtn");
+    simToggleBtn.addEventListener("click", () => {
+      const collapsed = simBar.classList.toggle("collapsed");
+      simToggleBtn.textContent = collapsed ? "展開 ▴" : "收合 ▾";
+      simToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+    });
+
+    // Mobile zoom toggle
+    const stageScroll = document.getElementById("stageScroll");
+    const mobileZoomBtn = document.getElementById("mobileZoomBtn");
+    mobileZoomBtn.addEventListener("click", () => {
+      state.mobileZoomed = !state.mobileZoomed;
+      stageScroll.classList.toggle("zoomed", state.mobileZoomed);
+      mobileZoomBtn.textContent = state.mobileZoomed ? "🔎 縮回全覽" : "🔍 放大滑動檢視";
+      mobileZoomBtn.setAttribute("aria-pressed", String(state.mobileZoomed));
+    });
+
+    // Sound toggle
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    soundToggleBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundToggleBtn.textContent = state.soundEnabled ? "🔊 音效" : "🔇 音效";
+      if (state.soundEnabled) playChiptune("working");
+    });
+
+    // Inspector actions
+    inspectorBar.querySelectorAll("[data-set-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!state.selectedAgentId) return;
+        updateAgentStatus(state.selectedAgentId, btn.getAttribute("data-set-status"), inspectorMsg.value.trim() || undefined);
+        inspectorMsg.value = "";
+      });
+    });
+
+    document.getElementById("inspectorNextFloorBtn").addEventListener("click", () => {
+      if (!state.selectedAgentId) return;
+      const ag = agentMap.get(state.selectedAgentId);
+      const nextFloor = ag.floor === "1F" ? "2F" : ag.floor === "2F" ? "3F" : "1F";
+      moveAgentToFloor(ag.id, nextFloor);
+    });
+
+    document.getElementById("inspectorCloseBtn").addEventListener("click", () => {
+      state.selectedAgentId = null;
+      syncDOM();
+    });
+
+    // Log filters & clear
+    document.querySelectorAll("[data-log-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.logFilter = btn.getAttribute("data-log-filter");
+        document.querySelectorAll("[data-log-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderLogs();
+      });
+    });
+    document.getElementById("clearLogBtn").addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+    // Bookshelf Detail Modal
+    const shelfModal = document.getElementById("shelfModal");
+    document.getElementById("closeShelfModalBtn").addEventListener("click", () => shelfModal.classList.remove("open"));
+    shelfModal.addEventListener("click", (e) => { if (e.target === shelfModal) shelfModal.classList.remove("open"); });
+
+    // Data Source & API Modal
+    const dataModal = document.getElementById("dataModal");
+    document.getElementById("dataSourceBtn").addEventListener("click", () => dataModal.classList.add("open"));
+    document.getElementById("closeDataModalBtn").addEventListener("click", () => dataModal.classList.remove("open"));
+    dataModal.addEventListener("click", (e) => { if (e.target === dataModal) dataModal.classList.remove("open"); });
+
+    document.getElementById("modeMockBtn").addEventListener("click", () => {
+      state.config.mode = "mock";
+      updateLibraryStats(createInitialMockRows());
+      saveConfig();
+      document.getElementById("syncStatusMsg").textContent = "已切換回內建模擬資料（30 題）與模擬記帳模式。";
+    });
+
+    document.getElementById("modeLiveBtn").addEventListener("click", () => {
+      state.config.mode = "live";
+      document.getElementById("modeMockBtn").className = "btn-pixel btn-quiet";
+      document.getElementById("modeLiveBtn").className = "btn-pixel btn-primary";
+      document.getElementById("sheetUrlInput").focus();
+    });
+
+    document.getElementById("saveAndSyncBtn").addEventListener("click", () => {
+      state.config.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+      state.config.apiUsageUrl = document.getElementById("apiUsageUrlInput").value.trim();
+      if (state.config.sheetUrl) {
+        state.config.mode = "live";
+        saveConfig();
+        syncLiveGoogleSheets(true);
+      } else {
+        state.config.mode = "mock";
+        saveConfig();
+        document.getElementById("syncStatusMsg").textContent = "未填入網址，維持模擬資料模式。";
+      }
+    });
+
+    document.getElementById("copyApiGuideBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyApiGuideBtn");
+      try {
+        await navigator.clipboard.writeText(document.getElementById("apiGuideSnippet").textContent);
+        btn.textContent = "已複製 ✓";
+        setTimeout(() => (btn.textContent = "複製範例"), 1600);
+      } catch (_) {
+        btn.textContent = "請手動複製";
+      }
+    });
+
+    /* =========================================================================
+       12. INITIALIZE FINAL 3-FLOOR EDITION
+       ========================================================================= */
+    buildRosterStrip();
+    updateLibraryStats(createInitialMockRows());
+    renderApiQuotaBoard();
+    loadSavedConfig();
+    buildFloorOverlays();
+    appendLog(
+      { id: "system", name: "系統總控", color: "#8b6343" },
+      "idle",
+      "Hololive EN Myth × AI 數學命題辦公室已就緒！待機時成員會自由散步並隨機交談，可切換 1F/2F/3F 體驗完整功能"
+    );
+    syncDOM();
+    renderFrame();
+
+    // Gentle welcome stroll on 1F: Gura & Ina wander into the central hallway and greet each other!
+    setTimeout(() => {
+      if (!state.simModeActive && state.currentFloor === "1F" && [...agentMap.values()].every((a) => a.status === "idle")) {
+        const gura = agentMap.get("question_author");
+        const ina = agentMap.get("librarian");
+        const ame = agentMap.get("pdf_parser");
+        sendAgentTo(gura, 174, 138, {
+          activity: "roaming", speed: 1.05,
+          onArrive: () => { gura.activity = "roaming"; gura.facing = "right"; }
+        });
+        sendAgentTo(ina, 204, 138, {
+          activity: "roaming", speed: 1.05,
+          onArrive: () => { ina.activity = "roaming"; ina.facing = "left"; }
+        });
+        sendAgentTo(ame, 104, 56, {
+          activity: "roaming", speed: 0.95,
+          onArrive: () => {
+            ame.activity = "roaming"; ame.facing = "up";
+            ame.chatBubble = "讓我用放大鏡查查看黑板公式🔍";
+            ame.chatTimer = 140;
+          }
+        });
+      }
+    }, 1100);
+  </script>
+</body>
+</html>
