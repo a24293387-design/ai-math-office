@@ -348,6 +348,58 @@
     .api-pct.warn { color: #fbbf24; }
     .api-pct.crit { color: #fb923c; }
 
+    .api-remain-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 1px 0;
+    }
+
+    .api-remain-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .api-remain-value.ok { color: #4ade80; }
+    .api-remain-value.warn { color: #fbbf24; }
+    .api-remain-value.crit { color: #fb923c; }
+
+    .api-remain-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #d6c4ae;
+      white-space: nowrap;
+    }
+
+    .api-sync-hints {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 11px;
+      color: #d6c4ae;
+      font-weight: 600;
+    }
+
+    .api-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .api-live-pill.error {
+      background: rgba(249, 115, 22, 0.18);
+      color: #fdba74;
+    }
+
     .api-bar-track {
       width: 100%;
       height: 7px;
@@ -1184,6 +1236,7 @@
       .lib-stat-lbl { font-size: 8.5px; }
 
       .speech-bubble { font-size: 10.5px; padding: 3px 6px; max-width: 135px; }
+      .api-remain-value { font-size: 13px; }
       .roster-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .roster-chip { min-height: 44px; }
       .inspector-input { width: 100%; }
@@ -1237,7 +1290,7 @@
         </div>
 
         <button id="dataSourceBtn" type="button" class="btn-pixel btn-teal" title="設定 Google Sheets 或模擬資料">
-          📡 資料來源：模擬
+          📡 資料來源：Sheets
         </button>
         <button id="soundToggleBtn" type="button" class="btn-pixel btn-quiet" title="切換 8-bit 提示音效">
           🔇 音效
@@ -1249,12 +1302,13 @@
     <section class="api-monitor" aria-label="今日 API 額度監控看板">
       <div class="api-monitor-head">
         <span class="api-head-left">
-          <span>📺 今日 API 額度監控看板</span>
-          <span id="apiSyncBadge" class="api-source-badge">模擬記帳模式</span>
+          <span>📺 今日 API 額度監控看板（剩餘用量）</span>
+          <span id="apiSyncBadge" class="api-source-badge live">Google Sheets 自動同步 (5s/60s)</span>
         </span>
-        <span id="librarySyncHint" style="font-size:11px; color:#d6c4ae; font-weight:600;">
-          題庫狀態：內建 30 題模擬資料
-        </span>
+        <div class="api-sync-hints">
+          <span id="liveStatusHint" class="api-live-pill">⚡ n8n 即時狀態：連線中…</span>
+          <span id="librarySyncHint">題庫狀態：連線同步中…</span>
+        </div>
       </div>
       <div class="api-grid" id="apiQuotaGrid"></div>
     </section>
@@ -1359,26 +1413,32 @@
       <div class="form-group">
         <label>目前資料來源模式</label>
         <div class="mode-switch">
-          <button type="button" id="modeMockBtn" class="btn-pixel btn-primary">🧪 使用內建模擬資料（30 題）</button>
-          <button type="button" id="modeLiveBtn" class="btn-pixel btn-quiet">🌐 載入 Google Sheets / GAS 網址</button>
+          <button type="button" id="modeLiveBtn" class="btn-pixel btn-primary">🌐 連線 Google Sheets（預設免設定）</button>
+          <button type="button" id="modeMockBtn" class="btn-pixel btn-quiet">🧪 切換模擬資料（30 題）</button>
         </div>
       </div>
 
       <div class="form-group">
-        <label for="sheetUrlInput">題庫 Google Sheets 發佈 CSV 網址 或 Apps Script JSON URL</label>
-        <input type="url" id="sheetUrlInput" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv 或 GAS Web App URL" />
+        <label for="sheetUrlInput">1. 題庫 CSV 網址（工作表1）或 Apps Script JSON URL</label>
+        <input type="url" id="sheetUrlInput" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=0&single=true&output=csv" />
       </div>
 
       <div class="form-group">
-        <label for="apiUsageUrlInput">（選填）「API用量統計」分頁 CSV 或 JSON 網址</label>
-        <input type="url" id="apiUsageUrlInput" class="form-input" placeholder="留空時若主 JSON 含 apiUsage 欄位會自動讀取，或維持自建記帳" />
+        <label for="apiUsageUrlInput">2. 「API用量統計」分頁 CSV 或 JSON 網址</label>
+        <input type="url" id="apiUsageUrlInput" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=1061116704&single=true&output=csv" />
+      </div>
+
+      <div class="form-group">
+        <label for="liveStatusUrlInput">3. 「即時狀態」分頁 CSV 網址（n8n 每 5 秒自動同步：角色ID、狀態、訊息、更新時間）</label>
+        <input type="url" id="liveStatusUrlInput" class="form-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=524086620&single=true&output=csv" />
       </div>
 
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
         <span id="syncStatusMsg" style="font-size:12px; color:var(--ink-muted); font-weight:700;">
-          設定會自動儲存在瀏覽器 localStorage，連線模式每 60 秒背景自動更新。
+          已內建預設 Google Sheets 網址（換手機／iPad 免重設）。手動修改後以 localStorage 覆蓋，題庫與用量每 60 秒、n8n 即時狀態每 5 秒自動同步。
         </span>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" id="resetDefaultUrlsBtn" class="btn-pixel btn-quiet">🔄 恢復預設網址</button>
           <button type="button" id="saveAndSyncBtn" class="btn-pixel btn-teal">💾 儲存並立即同步</button>
         </div>
       </div>
@@ -1405,7 +1465,7 @@ updateApiUsage([
   { model: 'Gemini Embedding 2',    used: 245, limit: 1000 }
 ]);
 
-// 3. 控制 1F/2F/3F 小人狀態與親手抱卷宗交棒
+// 3. 控制 1F/2F/3F 小人狀態與親手抱卷宗交棒（即時狀態 CSV 欄位：角色ID、狀態、訊息、更新時間）
 updateAgentStatus('librarian', 'working', '比對向量中…', { fromAgent: 'question_author' });
 moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或 3F</pre>
       </div>
@@ -1421,7 +1481,15 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
     const CORRIDOR_Y = 138;
     const STAIR_LANDING = { x: 381, y: 92 };
     const STAIR_TOP = { x: 381, y: 34 };
-    const STORAGE_KEY = "ai_math_office_v3_config";
+    const STORAGE_KEY = "ai_math_office_v4_config";
+    const DEFAULT_SHEET_URLS = {
+      sheetUrl:
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vR56JiatBfrEkfzRVpXiP0XqrVGYFIRbqpvRRVz3ihmCSKPJLkMlmvMVZVkH-hHXLHuE7GZH-jYuNyS/pub?gid=0&single=true&output=csv",
+      apiUsageUrl:
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vR56JiatBfrEkfzRVpXiP0XqrVGYFIRbqpvRRVz3ihmCSKPJLkMlmvMVZVkH-hHXLHuE7GZH-jYuNyS/pub?gid=1061116704&single=true&output=csv",
+      liveStatusUrl:
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vR56JiatBfrEkfzRVpXiP0XqrVGYFIRbqpvRRVz3ihmCSKPJLkMlmvMVZVkH-hHXLHuE7GZH-jYuNyS/pub?gid=524086620&single=true&output=csv"
+    };
 
     const VOLUMES = [
       {
@@ -1751,13 +1819,17 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
       },
       // VI. API Quota State
       apiModels: DEFAULT_API_MODELS.map((m) => ({ ...m })),
-      // Data source config
+      // Data source config (預設 live 模式與內建 Google Sheets 網址，跨裝置免設定)
       config: {
-        mode: "mock", // 'mock' | 'live'
-        sheetUrl: "",
-        apiUsageUrl: ""
+        mode: "live", // 'live' | 'mock'
+        sheetUrl: DEFAULT_SHEET_URLS.sheetUrl,
+        apiUsageUrl: DEFAULT_SHEET_URLS.apiUsageUrl,
+        liveStatusUrl: DEFAULT_SHEET_URLS.liveStatusUrl
       },
-      syncTimerId: null
+      syncTimerId: null,
+      liveStatusTimerId: null,
+      isFetchingLiveStatus: false,
+      lastLiveAgentState: {}
     };
 
     /* =========================================================================
@@ -1929,26 +2001,87 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
       return true;
     }
 
+    function parseOptionalNumber(val) {
+      if (val === undefined || val === null) return NaN;
+      const s = String(val).replace(/,/g, "").trim();
+      if (!s) return NaN;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function normalizeModelKey(str) {
+      return String(str || "").toLowerCase().replace(/[\s_-]+/g, "");
+    }
+
     /**
-     * 核心公開介面：更新頂部 4 個主力模型的今日 API 額度進度條。
-     * @param {Array<{model?:string, 模型?:string, used?:number, 已用?:number, limit?:number, 上限?:number}>} usageArray
+     * 核心公開介面：更新頂部 4 個主力模型的今日 API 額度進度條與剩餘次數。
+     * @param {Array<{model?:string, 模型?:string, used?:number, 已用?:number, limit?:number, 上限?:number, remaining?:number, 剩餘?:number}>} usageArray
      */
     function updateApiUsage(usageArray) {
       if (!Array.isArray(usageArray)) return false;
 
-      usageArray.forEach((entry) => {
-        const name = String(entry.model || entry["模型"] || entry.name || "").trim();
-        const usedVal = Number(entry.used ?? entry["已用"] ?? entry["已用次數"] ?? NaN);
-        const limitVal = Number(entry.limit ?? entry["上限"] ?? entry["每日上限"] ?? NaN);
+      const findTargetModel = (entry) => {
+        const rawName = String(
+          entry.model || entry["模型"] || entry["模型名稱"] || entry["API模型"] || entry.Model || entry.name || ""
+        ).trim();
+        const normName = normalizeModelKey(rawName);
+        return state.apiModels.find((m) => {
+          const normModel = normalizeModelKey(m.model);
+          return (
+            m.id === entry.id ||
+            (normName && (normModel === normName || normName.includes(normModel) || normModel.includes(normName)))
+          );
+        });
+      };
 
-        const target = state.apiModels.find(
-          (m) => m.model.toLowerCase() === name.toLowerCase() || m.id === entry.id || name.includes(m.model)
+      const hasExplicitNumericStats = usageArray.some((entry) => {
+        const u = parseOptionalNumber(
+          entry.used ?? entry["已用"] ?? entry["已用次數"] ?? entry["今日已用"] ?? entry["今日用量"] ?? entry["使用次數"] ?? entry["次數"] ?? entry["用量"] ?? entry.count
         );
-        if (target) {
-          if (!Number.isNaN(usedVal)) target.used = Math.max(0, usedVal);
-          if (!Number.isNaN(limitVal) && limitVal > 0) target.limit = limitVal;
-        }
+        const r = parseOptionalNumber(entry.remaining ?? entry["剩餘"] ?? entry["剩餘次數"] ?? entry["剩餘用量"]);
+        return !Number.isNaN(u) || !Number.isNaN(r);
       });
+
+      if (hasExplicitNumericStats) {
+        usageArray.forEach((entry) => {
+          const target = findTargetModel(entry);
+          if (!target) return;
+
+          const limitVal = parseOptionalNumber(entry.limit ?? entry["上限"] ?? entry["每日上限"] ?? entry["額度上限"] ?? entry.quota);
+          if (!Number.isNaN(limitVal) && limitVal > 0) target.limit = limitVal;
+
+          const usedVal = parseOptionalNumber(
+            entry.used ?? entry["已用"] ?? entry["已用次數"] ?? entry["今日已用"] ?? entry["今日用量"] ?? entry["使用次數"] ?? entry["次數"] ?? entry["用量"] ?? entry.count
+          );
+          const remainVal = parseOptionalNumber(entry.remaining ?? entry["剩餘"] ?? entry["剩餘次數"] ?? entry["剩餘用量"]);
+
+          if (!Number.isNaN(usedVal)) {
+            target.used = Math.max(0, usedVal);
+          } else if (!Number.isNaN(remainVal)) {
+            target.used = Math.max(0, target.limit - remainVal);
+          }
+        });
+      } else if (usageArray.length > 0) {
+        // Fallback:若「API用量統計」為逐筆呼叫紀錄表（無已用次數欄），自動統計今日各模型呼叫次數
+        const todayStr = getTodayDateStr();
+        const todaySlash = todayStr.replace(/-/g, "/");
+        const hasDateCol = usageArray.some((e) => Boolean(e["日期"] || e["時間"] || e["建立時間"] || e.date || e.timestamp));
+        const counts = new Map(state.apiModels.map((m) => [m.id, 0]));
+
+        usageArray.forEach((entry) => {
+          const target = findTargetModel(entry);
+          if (!target) return;
+          if (hasDateCol) {
+            const dStr = String(entry["日期"] || entry["時間"] || entry["建立時間"] || entry.date || entry.timestamp || "");
+            if (dStr && !dStr.includes(todayStr) && !dStr.includes(todaySlash)) return;
+          }
+          counts.set(target.id, (counts.get(target.id) || 0) + 1);
+        });
+
+        state.apiModels.forEach((m) => {
+          m.used = counts.get(m.id) || 0;
+        });
+      }
 
       renderApiQuotaBoard();
       return true;
@@ -1966,14 +2099,16 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
       const grid = document.getElementById("apiQuotaGrid");
       grid.innerHTML = state.apiModels
         .map((m) => {
-          const usedRatio = Math.min(1, m.used / Math.max(1, m.limit));
-          const remainPct = Math.max(0, Math.round((1 - usedRatio) * 100));
+          const safeLimit = Math.max(1, m.limit);
+          const remainCount = Math.max(0, m.limit - m.used);
+          const usedRatio = Math.min(1, m.used / safeLimit);
+          const remainPct = Math.max(0, Math.round((remainCount / safeLimit) * 100));
           const isLow = remainPct < 20;
           const isWarn = !isLow && remainPct < 50;
 
           const barColor = isLow ? "#f97316" : isWarn ? "#f59e0b" : "#22c55e";
           const pctClass = isLow ? "crit" : isWarn ? "warn" : "ok";
-          const warnTag = isLow ? "⚠️ 偏低" : `剩 ${remainPct}%`;
+          const warnTag = isLow ? `⚠️ 剩 ${remainPct}%` : `剩 ${remainPct}%`;
 
           return `
             <div class="api-card ${isLow ? "low-quota" : ""}">
@@ -1981,12 +2116,16 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
                 <span class="api-model-name" title="${escapeHtml(m.model)}">${escapeHtml(m.model)}</span>
                 <span class="api-pct ${pctClass}">${warnTag}</span>
               </div>
+              <div class="api-remain-row">
+                <span class="api-remain-value ${pctClass}">剩餘 ${remainCount} 次</span>
+                <span class="api-remain-label">上限 ${m.limit}</span>
+              </div>
               <div class="api-bar-track">
                 <div class="api-bar-fill" style="width:${Math.round(usedRatio * 100)}%; background:${barColor};"></div>
               </div>
               <div class="api-card-sub">
                 <span>已用 ${m.used} / ${m.limit}</span>
-                <span>${remainPct}%</span>
+                <span>剩餘 ${remainPct}%</span>
               </div>
             </div>
           `;
@@ -2032,7 +2171,7 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
         });
     }
 
-    async function fetchSheetOrJson(url) {
+ async function fetchSheetOrJson(url) {
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
@@ -2043,76 +2182,233 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
       return parseCSVToObjects(text);
     }
 
+    function normalizeLiveStatus(rawStatus) {
+      const s = String(rawStatus || "").trim().toLowerCase();
+      if (!s) return null;
+      if (VALID_STATUSES.has(s)) return s;
+      if (/^(待機|閒置|完成|休息|standby|done|ok)$/.test(s)) return "idle";
+      if (/^(工作中|執行中|處理中|運行中|命題中|審題中|查重中|running|busy|active)$/.test(s)) return "working";
+      if (/^(異常|警報|警告|覆核|人工覆核|錯誤|失敗|error|warn|warning|fail)$/.test(s)) return "alert";
+      return null;
+    }
+
+    function resolveLiveAgentId(rawId) {
+      const clean = String(rawId || "").trim();
+      if (!clean) return null;
+      if (agentMap.has(clean)) return clean;
+      const lower = clean.toLowerCase();
+      for (const id of agentMap.keys()) {
+        if (id.toLowerCase() === lower) return id;
+      }
+      return null;
+    }
+
+    async function syncLiveAgentStatuses(manual = false) {
+      if (state.config.mode !== "live" || !state.config.liveStatusUrl) return;
+      if (state.isFetchingLiveStatus) return;
+      state.isFetchingLiveStatus = true;
+
+      const liveHint = document.getElementById("liveStatusHint");
+      try {
+        const data = await fetchSheetOrJson(state.config.liveStatusUrl);
+        const rows = Array.isArray(data) ? data : data.rows || data.data || data.agents || [];
+        const latestByAgent = new Map();
+
+        rows.forEach((row) => {
+          const rawId = row["角色ID"] ?? row["角色id"] ?? row.agentId ?? row.id ?? "";
+          const agentId = resolveLiveAgentId(rawId);
+          if (!agentId) return;
+
+          const status = normalizeLiveStatus(row["狀態"] ?? row.status ?? "");
+          if (!status) return;
+
+          const message = String(row["訊息"] ?? row.message ?? row.msg ?? "").trim();
+          const updatedAt = String(row["更新時間"] ?? row.updatedAt ?? row.time ?? "").trim();
+          latestByAgent.set(agentId, { status, message, updatedAt });
+        });
+
+        let changedCount = 0;
+        latestByAgent.forEach((snap, agentId) => {
+          const prev = state.lastLiveAgentState[agentId];
+          const isFirst = !prev;
+          const isChanged = !prev || prev.status !== snap.status || prev.message !== snap.message;
+
+          if (isChanged) {
+            state.lastLiveAgentState[agentId] = snap;
+            const currentAgent = agentMap.get(agentId);
+            if (isFirst && snap.status === "idle" && (!snap.message || (currentAgent && snap.message === currentAgent.message))) {
+              return;
+            }
+            if (state.simModeActive) {
+              clearSimulationTimers();
+              state.simModeActive = false;
+            }
+            updateAgentStatus(agentId, snap.status, snap.message);
+            changedCount++;
+          }
+        });
+
+        const nowStr = formatTime(new Date());
+        if (liveHint) {
+          liveHint.textContent = `⚡ n8n 即時狀態：已連線 (5s・${nowStr})`;
+          liveHint.classList.remove("error");
+        }
+        if (manual) {
+          appendLog(
+            { id: "system", name: "n8n 同步", color: "#0284c7" },
+            "working",
+            changedCount > 0
+              ? `已同步 n8n 即時狀態，更新 ${changedCount} 位角色狀態`
+              : `已連線 n8n 即時狀態分頁（${latestByAgent.size} 筆，目前無異動）`
+          );
+        }
+      } catch (err) {
+        if (liveHint) {
+          liveHint.textContent = `⚠️ n8n 即時狀態：連線失敗`;
+          liveHint.classList.add("error");
+        }
+      } finally {
+        state.isFetchingLiveStatus = false;
+      }
+    }
+
     async function syncLiveGoogleSheets(manual = false) {
-      if (state.config.mode !== "live" || !state.config.sheetUrl) return;
+      if (state.config.mode !== "live" || (!state.config.sheetUrl && !state.config.apiUsageUrl)) return;
       const syncStatusMsg = document.getElementById("syncStatusMsg");
       const librarySyncHint = document.getElementById("librarySyncHint");
-      try {
-        const data = await fetchSheetOrJson(state.config.sheetUrl);
-        const rows = Array.isArray(data) ? data : data.rows || data.data || [];
-        updateLibraryStats(rows);
+      let loadedQuestionCount = null;
+      let loadedApiUsage = false;
+      const errors = [];
 
-        if (!Array.isArray(data) && Array.isArray(data.apiUsage)) {
-          updateApiUsage(data.apiUsage);
-        } else if (state.config.apiUsageUrl) {
+      if (state.config.sheetUrl) {
+        try {
+          const data = await fetchSheetOrJson(state.config.sheetUrl);
+          const rows = Array.isArray(data) ? data : data.rows || data.data || [];
+          updateLibraryStats(rows);
+          loadedQuestionCount = rows.length;
+
+          if (!Array.isArray(data) && Array.isArray(data.apiUsage)) {
+            updateApiUsage(data.apiUsage);
+            loadedApiUsage = true;
+          }
+        } catch (err) {
+          errors.push(`題庫：${err.message}`);
+        }
+      }
+
+      if (!loadedApiUsage && state.config.apiUsageUrl) {
+        try {
           const apiData = await fetchSheetOrJson(state.config.apiUsageUrl);
           const apiRows = Array.isArray(apiData) ? apiData : apiData.rows || apiData.data || [];
           updateApiUsage(apiRows);
+          loadedApiUsage = true;
+        } catch (err) {
+          errors.push(`API用量：${err.message}`);
         }
+      }
 
-        const nowStr = formatTime(new Date());
-        librarySyncHint.textContent = `Google Sheets 已同步（${rows.length} 題・${nowStr}）`;
-        syncStatusMsg.textContent = `✅ 同步成功！共載入 ${rows.length} 題（${nowStr}），每 60 秒自動背景更新。`;
-        if (manual) {
-          appendLog({ id: "system", name: "雲端同步", color: "#0d9488" }, "working", `成功從 Google Sheets 載入 ${rows.length} 筆題庫資料`);
+      const nowStr = formatTime(new Date());
+      if (errors.length === 0) {
+        const countLabel = loadedQuestionCount !== null ? `${loadedQuestionCount} 題・` : "";
+        librarySyncHint.textContent = `Google Sheets 已同步（${countLabel}${nowStr}）`;
+        syncStatusMsg.textContent = `✅ 同步成功！（${nowStr}）題庫與 API 用量每 60 秒、n8n 即時狀態每 5 秒自動背景更新。`;
+        if (manual && loadedQuestionCount !== null) {
+          appendLog({ id: "system", name: "雲端同步", color: "#0d9488" }, "working", `成功從 Google Sheets 載入 ${loadedQuestionCount} 筆題庫與 API 額度`);
         }
-      } catch (err) {
-        librarySyncHint.textContent = `⚠️ 雲端同步失敗（保留目前快取）`;
-        syncStatusMsg.textContent = `⚠️ 讀取失敗（${err.message}），請確認網址已發佈為公開 CSV 或啟用 GAS CORS。`;
+      } else {
+        librarySyncHint.textContent =
+          loadedQuestionCount !== null
+            ? `Google Sheets 部分同步（${loadedQuestionCount} 題・${nowStr}）`
+            : `⚠️ 雲端同步失敗（保留目前快取）`;
+        syncStatusMsg.textContent = `⚠️ 讀取異常（${errors.join("；")}），請確認網址已發佈為公開 CSV 或網路連線正常。`;
       }
     }
 
     function loadSavedConfig() {
+      // 預設即啟用 live 模式與三組寫死網址（換手機／iPad 免重新設定），若有 localStorage 紀錄才覆蓋
+      state.config = {
+        mode: "live",
+        sheetUrl: DEFAULT_SHEET_URLS.sheetUrl,
+        apiUsageUrl: DEFAULT_SHEET_URLS.apiUsageUrl,
+        liveStatusUrl: DEFAULT_SHEET_URLS.liveStatusUrl
+      };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state.config.mode = parsed.mode === "live" ? "live" : "mock";
-          state.config.sheetUrl = parsed.sheetUrl || "";
-          state.config.apiUsageUrl = parsed.apiUsageUrl || "";
+          if (parsed.mode === "live" || parsed.mode === "mock") {
+            state.config.mode = parsed.mode;
+          }
+          if (typeof parsed.sheetUrl === "string") {
+            state.config.sheetUrl = parsed.sheetUrl;
+          }
+          if (typeof parsed.apiUsageUrl === "string") {
+            state.config.apiUsageUrl = parsed.apiUsageUrl;
+          }
+          if (typeof parsed.liveStatusUrl === "string") {
+            state.config.liveStatusUrl = parsed.liveStatusUrl;
+          }
         }
       } catch (_) {}
       applyDataSourceUI();
     }
 
-    function saveConfig() {
+    function saveConfig(options = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
       } catch (_) {}
-      applyDataSourceUI();
+      applyDataSourceUI(options);
     }
 
-    function applyDataSourceUI() {
-      const isLive = state.config.mode === "live" && Boolean(state.config.sheetUrl);
+    function applyDataSourceUI(options = {}) {
+      const hasAnyUrl = Boolean(state.config.sheetUrl || state.config.apiUsageUrl || state.config.liveStatusUrl);
+      const isLive = state.config.mode === "live" && hasAnyUrl;
+      const hasLiveStatus = isLive && Boolean(state.config.liveStatusUrl);
+
       document.getElementById("dataSourceBtn").textContent = isLive ? "📡 資料來源：Sheets" : "📡 資料來源：模擬";
       const badge = document.getElementById("apiSyncBadge");
-      badge.textContent = isLive ? "Google Sheets 自動同步 (60s)" : "模擬記帳模式";
+      badge.textContent = isLive
+        ? hasLiveStatus
+          ? "Google Sheets 自動同步 (5s/60s)"
+          : "Google Sheets 自動同步 (60s)"
+        : "模擬記帳模式";
       badge.classList.toggle("live", isLive);
 
       document.getElementById("modeMockBtn").className = `btn-pixel ${!isLive ? "btn-primary" : "btn-quiet"}`;
       document.getElementById("modeLiveBtn").className = `btn-pixel ${isLive ? "btn-primary" : "btn-quiet"}`;
       document.getElementById("sheetUrlInput").value = state.config.sheetUrl;
       document.getElementById("apiUsageUrlInput").value = state.config.apiUsageUrl;
+      document.getElementById("liveStatusUrlInput").value = state.config.liveStatusUrl;
 
       if (state.syncTimerId) {
         clearInterval(state.syncTimerId);
         state.syncTimerId = null;
       }
+      if (state.liveStatusTimerId) {
+        clearInterval(state.liveStatusTimerId);
+        state.liveStatusTimerId = null;
+      }
 
+      const liveHint = document.getElementById("liveStatusHint");
       if (isLive) {
-        syncLiveGoogleSheets(false);
-        state.syncTimerId = setInterval(() => syncLiveGoogleSheets(false), 60000);
+        if (state.config.sheetUrl || state.config.apiUsageUrl) {
+          if (!options.skipImmediateSync) syncLiveGoogleSheets(false);
+          state.syncTimerId = setInterval(() => syncLiveGoogleSheets(false), 60000);
+        }
+        if (hasLiveStatus) {
+          if (liveHint) {
+            liveHint.style.display = "inline-flex";
+            liveHint.textContent = "⚡ n8n 即時狀態：連線中 (5s)…";
+            liveHint.classList.remove("error");
+          }
+          if (!options.skipImmediateSync) syncLiveAgentStatuses(false);
+          state.liveStatusTimerId = setInterval(() => syncLiveAgentStatuses(false), 5000);
+        } else if (liveHint) {
+          liveHint.style.display = "none";
+        }
       } else {
+        state.lastLiveAgentState = {};
+        if (liveHint) liveHint.style.display = "none";
         document.getElementById("librarySyncHint").textContent = `題庫狀態：內建模擬資料（${state.libraryRows.length} 題）`;
       }
     }
@@ -2489,6 +2785,8 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
     window.setFloor = setFloor;
     window.updateLibraryStats = updateLibraryStats;
     window.updateApiUsage = updateApiUsage;
+    window.syncLiveGoogleSheets = syncLiveGoogleSheets;
+    window.syncLiveAgentStatuses = syncLiveAgentStatuses;
 
     /* =========================================================================
        8. SIMULATION SCENARIOS (1F HANDOFF + 2F LIBRARY + API QUOTA INCREMENT)
@@ -4382,29 +4680,65 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
 
     document.getElementById("modeMockBtn").addEventListener("click", () => {
       state.config.mode = "mock";
+      state.apiModels = DEFAULT_API_MODELS.map((m) => ({ ...m }));
+      renderApiQuotaBoard();
       updateLibraryStats(createInitialMockRows());
       saveConfig();
-      document.getElementById("syncStatusMsg").textContent = "已切換回內建模擬資料（30 題）與模擬記帳模式。";
+      document.getElementById("syncStatusMsg").textContent = "已切換為內建模擬資料（30 題）與模擬記帳模式，暫停 5 秒即時狀態同步。";
     });
 
     document.getElementById("modeLiveBtn").addEventListener("click", () => {
       state.config.mode = "live";
-      document.getElementById("modeMockBtn").className = "btn-pixel btn-quiet";
-      document.getElementById("modeLiveBtn").className = "btn-pixel btn-primary";
-      document.getElementById("sheetUrlInput").focus();
+      if (
+        !document.getElementById("sheetUrlInput").value.trim() &&
+        !document.getElementById("apiUsageUrlInput").value.trim() &&
+        !document.getElementById("liveStatusUrlInput").value.trim()
+      ) {
+        state.config.sheetUrl = DEFAULT_SHEET_URLS.sheetUrl;
+        state.config.apiUsageUrl = DEFAULT_SHEET_URLS.apiUsageUrl;
+        state.config.liveStatusUrl = DEFAULT_SHEET_URLS.liveStatusUrl;
+      } else {
+        state.config.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
+        state.config.apiUsageUrl = document.getElementById("apiUsageUrlInput").value.trim();
+        state.config.liveStatusUrl = document.getElementById("liveStatusUrlInput").value.trim();
+      }
+      state.lastLiveAgentState = {};
+      saveConfig({ skipImmediateSync: true });
+      syncLiveGoogleSheets(true);
+      syncLiveAgentStatuses(true);
+    });
+
+    document.getElementById("resetDefaultUrlsBtn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      state.config = {
+        mode: "live",
+        sheetUrl: DEFAULT_SHEET_URLS.sheetUrl,
+        apiUsageUrl: DEFAULT_SHEET_URLS.apiUsageUrl,
+        liveStatusUrl: DEFAULT_SHEET_URLS.liveStatusUrl
+      };
+      state.lastLiveAgentState = {};
+      applyDataSourceUI({ skipImmediateSync: true });
+      document.getElementById("syncStatusMsg").textContent = "🔄 已恢復三組內建預設 Google Sheets 網址並立即同步。";
+      syncLiveGoogleSheets(true);
+      syncLiveAgentStatuses(true);
     });
 
     document.getElementById("saveAndSyncBtn").addEventListener("click", () => {
       state.config.sheetUrl = document.getElementById("sheetUrlInput").value.trim();
       state.config.apiUsageUrl = document.getElementById("apiUsageUrlInput").value.trim();
-      if (state.config.sheetUrl) {
+      state.config.liveStatusUrl = document.getElementById("liveStatusUrlInput").value.trim();
+      if (state.config.sheetUrl || state.config.apiUsageUrl || state.config.liveStatusUrl) {
         state.config.mode = "live";
-        saveConfig();
+        state.lastLiveAgentState = {};
+        saveConfig({ skipImmediateSync: true });
         syncLiveGoogleSheets(true);
+        syncLiveAgentStatuses(true);
       } else {
         state.config.mode = "mock";
         saveConfig();
-        document.getElementById("syncStatusMsg").textContent = "未填入網址，維持模擬資料模式。";
+        document.getElementById("syncStatusMsg").textContent = "三組網址皆為空，已切換為模擬資料模式。";
       }
     });
 
@@ -4430,7 +4764,7 @@ moveAgentToFloor('librarian', '2F'); // 讓小人走樓梯前往 2F 圖書館或
     appendLog(
       { id: "system", name: "系統總控", color: "#8b6343" },
       "idle",
-      "Hololive EN Myth × AI 數學命題辦公室已就緒！待機時成員會自由散步並隨機交談，可切換 1F/2F/3F 體驗完整功能"
+      "Hololive EN Myth × AI 數學命題辦公室已就緒！已啟用預設 Google Sheets 自動同步（題庫與 API 額度 60s、n8n 即時狀態 5s）"
     );
     syncDOM();
     renderFrame();
